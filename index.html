@@ -1,0 +1,3264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍊 2027 濟州島 4人自由行互動手冊 &amp; 雲端同步公費錢包</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              200: '#BAE6FD',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+              800: '#075985',
+              950: '#082F49',
+            },
+            tangerine: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              400: '#FB923C',
+              500: '#F97316',
+              600: '#EA580C',
+              700: '#C2410C',
+            },
+            naver: {
+              500: '#03C75A',
+              600: '#02B350',
+              700: '#029A45',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F4FAFD;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(2, 132, 199, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-ocean-200 selection:text-ocean-900">
+
+  <!-- ========================================================= -->
+  <!-- STICKY TOP HEADER & STREAMLINED DUAL-CURRENCY WALLET BAR  -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-sky-100 shadow-xs">
+    <div class="max-w-3xl mx-auto px-3.5 pt-2.5 pb-2">
+      <!-- Row 0: 4-Person Cloud Sync Status Bar -->
+      <div class="flex items-center justify-between gap-2 mb-2 bg-slate-50 border border-slate-200/80 rounded-2xl px-2.5 py-1.5">
+        <button
+          type="button"
+          id="cloud-status-btn"
+          onclick="openCloudSyncModal()"
+          class="flex items-center gap-1.5 min-w-0 text-left group"
+        >
+          <span id="cloud-status-dot" class="text-xs shrink-0">⚪</span>
+          <div class="min-w-0">
+            <p id="cloud-status-title" class="text-[11px] sm:text-xs font-black text-slate-700 group-hover:text-ocean-700 truncate">
+              本機模式（點此開啟4人同步）
+            </p>
+            <p id="cloud-status-sub" class="text-[10px] text-slate-400 truncate">
+              綁定 Google 試算表後，4 人手機即時共用最新餘額
+            </p>
+          </div>
+        </button>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            id="cloud-refresh-btn"
+            onclick="manualCloudRefresh()"
+            title="立即從雲端拉取最新金額"
+            class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-white hover:bg-sky-50 text-ocean-700 border border-sky-200 shadow-2xs transition active:scale-95"
+          >
+            <span id="cloud-refresh-icon">🔄</span>
+            <span>刷新</span>
+          </button>
+          <button
+            type="button"
+            onclick="openCloudSyncModal()"
+            class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white shadow-2xs transition active:scale-95"
+          >
+            <span>☁️ 設定</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 1: App Title & Itinerary Controls -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-xl sm:text-2xl shrink-0">🍊</span>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-black tracking-tight text-slate-900 truncate">
+              2027 濟州島 4人自由行手冊
+            </h1>
+            <p class="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+              Naver 地圖・可編輯縮圖・4人即時公費
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="edit-mode-btn"
+            onclick="toggleEditMode()"
+            class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-full border transition active:scale-95 bg-orange-50 text-tangerine-700 border-orange-200 hover:bg-orange-100"
+          >
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span id="edit-mode-btn-text">編輯行程</span>
+          </button>
+          <button
+            onclick="openShareModal()"
+            class="inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-full bg-ocean-600 hover:bg-ocean-700 text-white shadow-xs transition active:scale-95"
+          >
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span>分享/同步</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Edit Mode Active Banner -->
+      <div
+        id="edit-mode-banner"
+        class="hidden mb-2 bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-3 py-1.5 text-xs flex items-center justify-between gap-2"
+      >
+        <div class="flex items-center gap-1.5 font-bold">
+          <span>🛠️</span>
+          <span>編輯模式：可調整順序、更換圖片或綁定 naver.me 短網址</span>
+        </div>
+        <button
+          onclick="toggleEditMode()"
+          class="shrink-0 bg-amber-500 text-white font-extrabold px-2.5 py-1 rounded-full text-[11px]"
+        >
+          完成
+        </button>
+      </div>
+
+      <!-- Row 2: Streamlined Dual-Currency Balances + 2 Instant Action Buttons -->
+      <div class="flex items-stretch gap-2 mb-2">
+        <!-- Two Large Remaining Balance Cards (Click to open Ledger Tab) -->
+        <div
+          onclick="switchTab('wallet')"
+          role="button"
+          tabindex="0"
+          class="flex-1 grid grid-cols-2 gap-1.5 min-w-0 cursor-pointer"
+        >
+          <div class="bg-blue-50/95 hover:bg-blue-100/80 border border-blue-200 rounded-2xl px-2.5 py-1.5 transition active:scale-[0.99] flex flex-col justify-center">
+            <span class="text-[10px] sm:text-[11px] font-extrabold text-blue-800 truncate">🇹🇼 台幣剩餘</span>
+            <span id="mini-twd-remaining" class="text-xs sm:text-base font-black text-blue-700 truncate mt-0.5">
+              NT$ 100,000
+            </span>
+          </div>
+
+          <div class="bg-emerald-50/95 hover:bg-emerald-100/80 border border-emerald-200 rounded-2xl px-2.5 py-1.5 transition active:scale-[0.99] flex flex-col justify-center">
+            <span class="text-[10px] sm:text-[11px] font-extrabold text-emerald-800 truncate">🇰🇷 韓元剩餘</span>
+            <span id="mini-krw-remaining" class="text-xs sm:text-base font-black text-emerald-700 truncate mt-0.5">
+              ₩ 0
+            </span>
+          </div>
+        </div>
+
+        <!-- Two High-Contrast Instant Action Buttons -->
+        <div class="flex items-stretch gap-1.5 shrink-0">
+          <button
+            onclick="openQuickExpenseModal()"
+            class="bg-tangerine-500 hover:bg-tangerine-600 active:scale-95 text-white font-black text-xs sm:text-sm px-3 sm:px-3.5 rounded-2xl shadow-xs transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1"
+          >
+            <span>＋</span>
+            <span>記一筆</span>
+          </button>
+          <button
+            onclick="openExchangeModal()"
+            class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-xs sm:text-sm px-2.5 sm:px-3 rounded-2xl shadow-xs transition flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1"
+          >
+            <span>💱</span>
+            <span>換韓元</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 3: Navigation Tabs -->
+      <nav id="nav-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="行程分頁">
+        <!-- Tabs injected by JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-content" class="flex-1 max-w-3xl w-full mx-auto px-3.5 py-4 pb-16">
+    <!-- Dynamic Tab View Injected Here -->
+  </main>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 max-w-[90vw]"
+  >
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg" class="truncate">已完成</span>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: 4-PERSON CLOUD SYNC (GOOGLE SHEETS APPS SCRIPT)  -->
+  <!-- ========================================================= -->
+  <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-sky-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">☁️</span>
+          <h2 class="text-lg font-black text-slate-900">4人雲端即時同步公費設定</h2>
+        </div>
+        <button onclick="closeCloudSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Current Connection Status Card -->
+        <div id="cloud-modal-banner" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+          <p id="cloud-modal-status-line" class="text-xs font-black text-slate-800">⚪ 目前狀態：尚未連線（僅儲存在本機手機）</p>
+          <p id="cloud-modal-sync-time" class="text-[11px] text-slate-500 mt-1">貼上 Google Apps Script 網址並儲存後，4 人即可共同記帳與查看最新餘額。</p>
+        </div>
+
+        <!-- Apps Script URL Form -->
+        <form onsubmit="handleSaveCloudSyncUrl(event)" class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-extrabold text-slate-700">
+              🔗 Google Apps Script 網址（以 /exec 結尾）
+            </label>
+            <button
+              type="button"
+              onclick="copyAppsScriptCode()"
+              class="text-[11px] font-extrabold text-ocean-700 bg-ocean-50 hover:bg-ocean-100 border border-sky-200 px-2.5 py-1 rounded-lg transition"
+            >
+              📋 複製新版試算表程式碼
+            </button>
+          </div>
+          <input
+            type="url"
+            id="cloud-script-url-input"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100 outline-none text-xs font-semibold text-slate-800"
+          />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button
+              type="submit"
+              class="py-3 px-4 rounded-2xl bg-ocean-600 hover:bg-ocean-700 active:scale-[0.99] text-white font-black text-xs sm:text-sm shadow-sm transition"
+            >
+              🔍 測試並立即同步
+            </button>
+            <button
+              type="button"
+              onclick="pushLocalWalletToCloudNow()"
+              class="py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-xs sm:text-sm transition"
+            >
+              ⬆️ 把本機帳本蓋上雲端
+            </button>
+          </div>
+        </form>
+
+        <!-- One-Click Share & Download Bound File -->
+        <div id="cloud-connected-actions" class="hidden bg-emerald-50/75 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-black text-emerald-950">🎉 雲端連線成功！下載後直接覆蓋上傳到 ezPage 即可：</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onclick="downloadBoundSyncHtml()"
+              class="flex items-center justify-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs py-3 px-3 rounded-xl shadow-xs transition active:scale-95"
+            >
+              <span>📥 下載已綁定同步檔 (index.html)</span>
+            </button>
+            <button
+              type="button"
+              onclick="copyBoundCloudShareUrl()"
+              class="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-3 px-3 rounded-xl shadow-xs transition active:scale-95"
+            >
+              <span>🔗 複製已連線共用網址</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">
+            💡 下載後回到 ezPage 選擇現有網站 <strong>jeju2027</strong> 重新上傳覆蓋，網址 <code class="bg-white/80 px-1 rounded">https://shujhen1018-create.github.io/jeju2027/</code> 就會自動更新！
+          </p>
+        </div>
+
+        <!-- Troubleshooting Tips -->
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-950 space-y-1">
+          <p class="font-black">🛠️ 若顯示連線超時，請檢查這 2 點：</p>
+          <p>1. Apps Script 程式碼有更新成支援 <code class="bg-white px-1 rounded">callback</code> 的新版，且有選<strong>「建立新版本」</strong>重新部署。</p>
+          <p>2. 部署設定裡的「誰可以存取」必須選<strong>「所有人」</strong>（不能只選「僅限我自己」）。</p>
+        </div>
+
+        <!-- Disconnect Option -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <span class="text-[11px] text-slate-400">每次記帳皆會先合併雲端資料，避免多人同時記帳覆蓋</span>
+          <button
+            type="button"
+            onclick="disconnectCloudSync()"
+            class="text-xs font-bold text-rose-600 hover:underline shrink-0 ml-2"
+          >
+            解除雲端連線
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: 3-SECOND QUICK EXPENSE ENTRY                     -->
+  <!-- ========================================================= -->
+  <div id="expense-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-sky-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🧾</span>
+          <h2 class="text-lg font-black text-slate-900">快速記一筆公費</h2>
+        </div>
+        <button onclick="closeQuickExpenseModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="quick-expense-form" onsubmit="handleSaveQuickExpense(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1.5">1️⃣ 扣款錢包</label>
+          <input type="hidden" id="exp-currency" value="KRW" />
+          <div class="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              id="btn-curr-krw"
+              onclick="setQuickCurrency('KRW')"
+              class="py-3 px-2.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-xs font-black flex flex-col items-center justify-center gap-0.5 transition shadow-xs"
+            >
+              <span>🇰🇷 韓元現金</span>
+              <span class="text-[10px] font-semibold opacity-75">濟州當地花費</span>
+            </button>
+            <button
+              type="button"
+              id="btn-curr-twd"
+              onclick="setQuickCurrency('TWD')"
+              class="py-3 px-2.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 text-xs font-bold flex flex-col items-center justify-center gap-0.5 transition"
+            >
+              <span>🇹🇼 台幣公費</span>
+              <span class="text-[10px] font-semibold opacity-75">機票、住宿、租車</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1.5">2️⃣ 項目名稱（點選快填或直接輸入）</label>
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button type="button" onclick="applyQuickTag('🍽️ 餐飲')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100 active:scale-95">🍽️ 餐飲</button>
+            <button type="button" onclick="applyQuickTag('🎟️ 門票')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 active:scale-95">🎟️ 門票</button>
+            <button type="button" onclick="applyQuickTag('☕ 咖啡甜點')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 active:scale-95">☕ 咖啡甜點</button>
+            <button type="button" onclick="applyQuickTag('🚗 交通/租車')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 active:scale-95">🚗 交通/租車</button>
+            <button type="button" onclick="applyQuickTag('🛍️ 伴手禮')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-pink-50 text-pink-800 border border-pink-200 hover:bg-pink-100 active:scale-95">🛍️ 伴手禮</button>
+            <button type="button" onclick="applyQuickTag('✈️ 機票住宿')" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 active:scale-95">✈️ 機票住宿</button>
+          </div>
+          <input
+            type="text"
+            id="exp-title"
+            required
+            placeholder="例如：熟成到黑豬肉晚餐、牛島船票"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100 outline-none text-sm font-bold"
+          />
+        </div>
+
+        <div>
+          <label id="exp-amount-label" class="block text-xs font-extrabold text-slate-600 mb-1.5">3️⃣ 金額 (韓元 KRW)</label>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span id="exp-currency-symbol" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-black text-base">₩</span>
+              <input
+                type="number"
+                id="exp-amount"
+                inputmode="numeric"
+                required
+                min="1"
+                step="any"
+                oninput="updateQuickExpensePreview()"
+                placeholder="輸入金額"
+                class="w-full pl-11 pr-3 py-3 rounded-2xl border-2 border-slate-300 focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100 outline-none text-lg font-black text-slate-900"
+              />
+            </div>
+            <button
+              type="button"
+              onclick="multiplyQuickAmountByFour()"
+              class="shrink-0 bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 border border-amber-300 font-black text-xs px-3 py-3.5 rounded-2xl transition"
+            >
+              × 4人
+            </button>
+          </div>
+          <p id="exp-approx-preview" class="text-xs font-bold text-emerald-700 mt-1.5 pl-1">
+            約 NT$ 0（以臺銀匯率 0.02717 計算）
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-600 mb-1.5">4️⃣ 天數</label>
+          <input type="hidden" id="exp-day" value="Day 1" />
+          <div id="exp-day-pills" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <button
+          type="submit"
+          id="exp-submit-btn"
+          class="w-full py-3.5 rounded-2xl bg-tangerine-500 hover:bg-tangerine-600 active:scale-[0.99] text-white font-black text-base shadow-lg transition mt-1"
+        >
+          確認扣款
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: SIMPLIFIED BOT CURRENCY EXCHANGE MODAL           -->
+  <!-- ========================================================= -->
+  <div id="exchange-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-purple-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">💱</span>
+          <h2 class="text-lg font-black text-slate-900">臺銀台幣換韓元</h2>
+        </div>
+        <button onclick="closeExchangeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form onsubmit="handleSaveExchange(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">1️⃣ 拿出多少台幣 (TWD)</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-600 font-black text-sm">NT$</span>
+            <input
+              type="number"
+              id="ex-twd"
+              inputmode="numeric"
+              required
+              min="1"
+              step="1"
+              oninput="handleExchangeTwdOrRateInput()"
+              placeholder="例如：30000"
+              class="w-full pl-12 pr-3.5 py-2.5 rounded-2xl border border-slate-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none text-base font-black text-blue-900"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">2️⃣ 臺銀換匯匯率（1 韓元 = ? 台幣）</label>
+          <input
+            type="number"
+            id="ex-rate"
+            inputmode="decimal"
+            required
+            min="0.0001"
+            step="0.00001"
+            oninput="handleExchangeTwdOrRateInput()"
+            placeholder="0.02717"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none text-base font-black text-slate-900"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">3️⃣ 實際領取韓元現鈔（自動計算，可微調整數）</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600 font-black text-sm">₩</span>
+            <input
+              type="number"
+              id="ex-krw"
+              inputmode="numeric"
+              required
+              min="1"
+              step="1"
+              placeholder="自動換算韓元金額"
+              class="w-full pl-9 pr-3.5 py-2.5 rounded-2xl border border-emerald-300 bg-emerald-50/50 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-base font-black text-emerald-900"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-[0.99] text-white font-black text-base shadow-lg transition mt-1"
+        >
+          確認換匯入帳
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: PHOTO LIGHTBOX & QUICK PHOTO UPLOADER            -->
+  <!-- ========================================================= -->
+  <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-sky-100">
+      <div class="relative bg-slate-900 aspect-4/3 w-full overflow-hidden flex items-center justify-center">
+        <img id="photo-modal-img" src="" alt="景點預覽圖" class="w-full h-full object-cover" />
+        <button
+          type="button"
+          onclick="closePhotoModal()"
+          class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white font-bold flex items-center justify-center shadow-md"
+        >
+          ✕
+        </button>
+        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent p-4 pt-10">
+          <span id="photo-modal-badge" class="inline-block text-[10px] font-extrabold bg-ocean-500 text-white px-2 py-0.5 rounded-full mb-1">Day 1</span>
+          <h3 id="photo-modal-title" class="text-white font-black text-base sm:text-lg leading-snug">景點名稱</h3>
+        </div>
+      </div>
+
+      <div class="p-4 bg-white space-y-2.5">
+        <input type="file" id="quick-photo-file-input" accept="image/*" class="hidden" onchange="handleQuickPhotoFileChange(event)" />
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="triggerQuickPhotoUpload()"
+            class="flex items-center justify-center gap-1.5 bg-ocean-600 hover:bg-ocean-700 active:scale-95 text-white font-extrabold text-xs sm:text-sm py-3 px-3 rounded-2xl shadow-xs transition"
+          >
+            <span>📱 手機相簿換圖</span>
+          </button>
+          <button
+            type="button"
+            onclick="openEditFromPhotoModal()"
+            class="flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-extrabold text-xs sm:text-sm py-3 px-3 rounded-2xl transition"
+          >
+            <span>🔗 貼圖片網址/還原</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: ADD / EDIT ITINERARY ITEM MODAL                  -->
+  <!-- ========================================================= -->
+  <div id="item-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-sky-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">✏️</span>
+          <h2 id="item-modal-title" class="text-lg font-black text-slate-900">編輯行程項目</h2>
+        </div>
+        <button onclick="closeItemModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="item-form" onsubmit="handleSaveItem(event)" class="space-y-3">
+        <input type="hidden" id="item-day-key" value="day1" />
+        <input type="hidden" id="item-index" value="-1" />
+
+        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3">
+          <label class="block text-xs font-extrabold text-slate-700 mb-2">📷 代表圖片（可選相簿或貼網址）</label>
+          <div class="flex items-center gap-3">
+            <img id="item-img-preview" src="" alt="縮圖預覽" class="w-16 h-16 rounded-2xl object-cover border border-sky-200 bg-white shrink-0" />
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex flex-wrap gap-1.5">
+                <label class="cursor-pointer inline-flex items-center gap-1 bg-ocean-600 hover:bg-ocean-700 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl transition">
+                  <span>📱 選取相簿照片</span>
+                  <input type="file" id="item-img-file" accept="image/*" class="hidden" onchange="handleItemModalFileUpload(event)" />
+                </label>
+                <button
+                  type="button"
+                  onclick="resetItemModalImage()"
+                  class="inline-flex items-center gap-1 bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition"
+                >
+                  <span>🔄 恢復預設圖</span>
+                </button>
+              </div>
+              <input
+                type="url"
+                id="item-img-url"
+                oninput="handleItemModalUrlInput(this.value)"
+                placeholder="或貼上網路圖片網址 (https://...)"
+                class="w-full px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white focus:border-ocean-500 outline-none text-xs"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">時間 / 時段</label>
+            <input type="text" id="item-time" required placeholder="例如：12:30 - 14:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-ocean-500 outline-none text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">類型標籤</label>
+            <select id="item-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-ocean-500 outline-none text-sm font-semibold bg-white">
+              <option value="景點">📍 景點</option>
+              <option value="美食">🍴 美食</option>
+              <option value="交通">🚗 交通</option>
+              <option value="購物">🛍️ 購物</option>
+              <option value="住宿">🏨 住宿</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">景點或餐廳名稱（必填）</label>
+          <input type="text" id="item-title" required placeholder="例如：熟成到黑豬肉 咸德店" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ocean-500 outline-none text-sm font-bold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">韓文店名（用於 Naver 地圖搜尋與車用導航）</label>
+          <input type="text" id="item-korean" placeholder="例如：숙성도 함덕점" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-ocean-500 outline-none text-sm font-semibold" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-emerald-700 mb-1">🔗 貼上你的 Naver 地圖短網址（選填，優先開啟）</label>
+          <input type="url" id="item-naver-url" placeholder="https://naver.me/..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50/40 focus:border-emerald-500 outline-none text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">行程提醒 / 必吃備註</label>
+          <textarea id="item-notes" rows="2" placeholder="例如：記得先用 CatchTable 抽號碼牌" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:border-ocean-500 outline-none text-sm"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-ocean-600 hover:bg-ocean-700 active:scale-[0.99] text-white font-black text-base shadow-lg transition mt-2">
+          儲存行程變更
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: SHARE & SYNC WITH FRIENDS MODAL                  -->
+  <!-- ========================================================= -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-sky-100 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📤</span>
+          <h2 class="text-lg font-black text-slate-900">分享與同步給旅伴</h2>
+        </div>
+        <button onclick="closeShareModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+          <p class="text-xs font-black text-ocean-900">1️⃣ 傳送純文字版本到 LINE 群組</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copyItineraryToClipboard()" class="bg-white hover:bg-sky-100 text-ocean-800 border border-sky-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">
+              📋 複製 4 天行程文字
+            </button>
+            <button type="button" onclick="copySummaryToClipboard()" class="bg-white hover:bg-orange-50 text-tangerine-700 border border-orange-300 font-extrabold text-xs py-2.5 px-3 rounded-xl transition">
+              💰 複製公費帳本明細
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-xs font-black text-emerald-950">2️⃣ 產生「完整同步連結 / 代碼」</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="copySyncUrl()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-xs transition">
+              🔗 複製含資料網址
+            </button>
+            <button type="button" onclick="generateSyncCode()" class="bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl shadow-xs transition">
+              📦 複製同步代碼
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+          <p class="text-xs font-black text-slate-800">3️⃣ 匯入旅伴傳來的同步代碼</p>
+          <textarea id="sync-code-input" rows="2" placeholder="貼上旅伴傳給你的同步代碼..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:border-ocean-500"></textarea>
+          <button type="button" onclick="importSyncCode()" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+            ⬇️ 匯入並覆蓋為最新進度
+          </button>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button type="button" onclick="confirmResetItinerary()" class="text-xs font-bold text-rose-600 hover:underline">
+            ↺ 將行程恢復為最初預設值
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DEFAULT SYNC CONFIG & STORAGE KEYS
+    // ==========================================
+    const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbwlEgIJQaaHLuKHLeHR9PWQ-aMiwnyqDAy0is8nQWSMTMXfyYYPPudUNbcATKVZKYJ3/exec";
+    const CLOUD_URL_STORAGE_KEY = 'jeju_2027_cloud_sync_url_v1';
+    const STORAGE_KEY = 'jeju_2027_trip_state_v5';
+
+    // UTF-8 Inline SVG Fallbacks (Zero Base64, Guaranteed Never Broken)
+    const SVG_PRESETS = {
+      food: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#FFF7ED"/><circle cx="120" cy="110" r="56" fill="#FED7AA"/><text x="120" y="126" font-size="54" text-anchor="middle">🍊</text><text x="120" y="196" font-family="sans-serif" font-size="18" font-weight="bold" fill="#C2410C" text-anchor="middle">濟州美食</text></svg>`),
+      spot: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#F0F9FF"/><circle cx="120" cy="110" r="56" fill="#BAE6FD"/><text x="120" y="126" font-size="54" text-anchor="middle">🌊</text><text x="120" y="196" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0369A1" text-anchor="middle">濟州景點</text></svg>`),
+      transport: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#EEF2FF"/><circle cx="120" cy="110" r="56" fill="#C7D2FE"/><text x="120" y="126" font-size="54" text-anchor="middle">🚗</text><text x="120" y="196" font-family="sans-serif" font-size="18" font-weight="bold" fill="#4338CA" text-anchor="middle">交通移動</text></svg>`),
+      shopping: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#FFFBEB"/><circle cx="120" cy="110" r="56" fill="#FDE68A"/><text x="120" y="126" font-size="54" text-anchor="middle">🛍️</text><text x="120" y="196" font-family="sans-serif" font-size="18" font-weight="bold" fill="#B45309" text-anchor="middle">購物選品</text></svg>`),
+      hotel: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#FAF5FF"/><circle cx="120" cy="110" r="56" fill="#E9D5FF"/><text x="120" y="126" font-size="54" text-anchor="middle">🏨</text><text x="120" y="196" font-family="sans-serif" font-size="18" font-weight="bold" fill="#7E22CE" text-anchor="middle">精選住宿</text></svg>`)
+    };
+
+    function getFallbackSvgByCategory(category) {
+      switch (category) {
+        case '美食': return SVG_PRESETS.food;
+        case '交通': return SVG_PRESETS.transport;
+        case '購物': return SVG_PRESETS.shopping;
+        case '住宿': return SVG_PRESETS.hotel;
+        default: return SVG_PRESETS.spot;
+      }
+    }
+
+    // ==========================================
+    // 2. DEFAULT 4-DAY JEJU ITINERARY DATA
+    // ==========================================
+    const DEFAULT_ITINERARY = {
+      day1: {
+        id: 'day1',
+        areaBadge: '桃園 ➔ 濟州機場 ➔ 咸德・東部海岸',
+        title: 'Day 1｜抵達濟州・倫敦貝果・萬丈窟・咸德海灘',
+        subtitle: '紅眼班機抵達拿車，一路沿著北部與東部海岸玩進咸德海灘！',
+        items: [
+          {
+            id: 'd1_1',
+            time: '12:30 - 01:00',
+            category: '交通',
+            title: '浩家門口集合 ➔ 桃園國際機場',
+            korean: '타오위안 국제공항',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.transport,
+            notes: '確認護照、台灣駕照正本、國際駕照皆已帶齊。'
+          },
+          {
+            id: 'd1_2',
+            time: '01:30 - 03:05 ➔ 06:05',
+            category: '交通',
+            title: '桃園 TPE ➔ 濟州 CJU 航班（飛行約2小時）',
+            korean: '제주국제공항',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.transport,
+            notes: '⚠️ 出發前 3 天務必線上填寫韓國電子入境卡（e-Arrival Card）。'
+          },
+          {
+            id: 'd1_3',
+            time: '06:30 - 07:00',
+            category: '交通',
+            title: '出機場 ➔ 搭接駁車前往租車中心取車',
+            korean: '제주렌트카 하우스',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.transport,
+            notes: '取車時記得繞車錄影檢查外觀，並設定好 Naver Map 車用導航。'
+          },
+          {
+            id: 'd1_4',
+            time: '07:30',
+            category: '美食',
+            title: '濟州金萬福飯捲 & 豬肉湯麵',
+            korean: '제주김만복 본점',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '濟州必吃鮑魚飯捲與暖胃豬肉湯麵，下飛機第一餐超滿足。'
+          },
+          {
+            id: 'd1_5',
+            time: '07:30',
+            category: '美食',
+            title: '奧德朗烘焙坊 大蒜麵包（咸德店 7點開）',
+            korean: '오드랑베이커리 함덕점',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '大蒜麵包有兩間：咸德店 07:00 就開門！另一間新村店：오드랑베이커리 앤 카페 신촌점。'
+          },
+          {
+            id: 'd1_6',
+            time: '08:00 - 09:30',
+            category: '美食',
+            title: '倫敦貝果博物館 濟州店（早餐）',
+            korean: '런던베이글뮤지엄 제주점',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '🚗 車程約 46 分。建議一早先用 CatchTable 線上抽號碼牌省排隊時間！'
+          },
+          {
+            id: 'd1_7',
+            time: '10:00',
+            category: '購物',
+            title: 'Blue Elephant 太陽眼鏡 & object Jeju 文創店',
+            korean: '오브젝트 제주',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.shopping,
+            notes: '就在倫敦貝果隔壁！object Jeju 10:00 才開門，吃完貝果剛好順路逛。'
+          },
+          {
+            id: 'd1_8',
+            time: '10:00 - 11:30',
+            category: '景點',
+            title: '萬丈窟（世界自然遺產熔岩洞窟）',
+            korean: '만장굴',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '🚗 車程約 15 分。洞內氣溫較低且地面微濕，建議帶件薄外套與好走的鞋。'
+          },
+          {
+            id: 'd1_9',
+            time: '12:00 - 13:00',
+            category: '景點',
+            title: '海女博物館',
+            korean: '해녀박물관',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '🚗 車程約 20 分。了解濟州海女文化與展望台海景。'
+          },
+          {
+            id: 'd1_10',
+            time: '午餐時間',
+            category: '美食',
+            title: '章魚海鮮餐廳',
+            korean: '탐나는문어 하도점',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '超澎湃整隻章魚海鮮鍋／炒章魚，海女博物館附近人氣名店。'
+          },
+          {
+            id: 'd1_11',
+            time: '下午（開到 17:30）',
+            category: '景點',
+            title: 'Eco Land 森林小火車主題公園（或回飯店睡午覺）',
+            korean: '에코랜드테마파크',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '🚗 車程約 30 分，營業至 17:30。若紅眼班機太累，可彈性改回飯店午休。'
+          },
+          {
+            id: 'd1_12',
+            time: '18:00 Check-in',
+            category: '住宿',
+            title: 'Hotel Sweet Castle（咸德海灘旁）',
+            korean: '호텔 스위트캐슬',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.hotel,
+            notes: '緊鄰咸德海灘（Hamdeok Beach），傍晚散步吹海風超舒服。'
+          },
+          {
+            id: 'd1_13',
+            time: '晚餐時間',
+            category: '美食',
+            title: '漢拏廣場烤肉',
+            korean: '한라광장',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '咸德海灘商圈人氣烤肉店，大口吃肉配燒酒！'
+          },
+          {
+            id: 'd1_14',
+            time: '晚間逛街',
+            category: '購物',
+            title: '橘子紀念品咸德分店・24H小廢物店・Olivia Yang',
+            korean: '올리비아양',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1557800636-894a64c1696f?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.shopping,
+            notes: '橘子紀念品與 Olivia Yang 開到 22:00；小廢物店 24 小時營業可慢慢挖寶。'
+          }
+        ]
+      },
+      day2: {
+        id: 'day2',
+        areaBadge: '咸德 ➔ 城山浦港 ➔ 牛島一日遊 ➔ 城山住宿',
+        title: 'Day 2｜牛島環島跳島・飛揚快艇藍洞・涉地可支',
+        subtitle: '搭船登上牛島騎電動腳踏車、吃花生冰淇淋，傍晚回本島看涉地可支夕陽！',
+        items: [
+          {
+            id: 'd2_1',
+            time: '早餐時間',
+            category: '美食',
+            title: '城山解酒湯 & 早餐飯捲',
+            korean: '성산해장국',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '出發前往城山浦港前先吃飽喝足，準備搭船跳島。'
+          },
+          {
+            id: 'd2_2',
+            time: '上午（車程45分＋船15分）',
+            category: '交通',
+            title: '城山浦港停車 ➔ 搭船前往牛島（天津港）',
+            korean: '성산포항종합여객터미널',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1500514966906-fe245eea9344?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.transport,
+            notes: '⛴️ 船票來回 ₩11,000/人（記得填寫乘船申告書並帶護照）。抵達後租電動腳踏車約 ₩15,000。'
+          },
+          {
+            id: 'd2_3',
+            time: '牛島環島',
+            category: '景點',
+            title: '漢德瓦薩公園（牛島百水公園）& 晝間明月',
+            korean: '훈데르트바서파크',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '童話感十足的藝術建築與海景咖啡空間。'
+          },
+          {
+            id: 'd2_4',
+            time: '牛島環島',
+            category: '景點',
+            title: '牛島峰 & 牛島燈塔公園',
+            korean: '우도봉',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '牛島最高點，360度俯瞰整座牛島與城山日出峰絕美海景。'
+          },
+          {
+            id: 'd2_5',
+            time: '牛島環島',
+            category: '景點',
+            title: '後海石壁 & 東岸鯨窟',
+            korean: '동안경굴',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '退潮時可走進黑色玄武岩海蝕洞穴拍照，後海石壁依現場指標前往。'
+          },
+          {
+            id: 'd2_6',
+            time: '牛島體驗',
+            category: '景點',
+            title: '飛揚快艇 ➔ 藍洞探險（30分鐘）',
+            korean: '비양도 쾌속보트',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '🚤 快艇 30 分鐘 ₩30,000/人！⚠️ 上船前 30 分鐘務必先吃暈船藥！'
+          },
+          {
+            id: 'd2_7',
+            time: '牛島海灘＆甜點',
+            category: '美食',
+            title: '下高水洞海灘・Udo Sand・Blanc Rocher 花生冰淇淋',
+            korean: '하고수동해수욕장',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '必買 Udo Sand 花生夾心餅乾、吃 Blanc Rocher 花生冰淇淋，順拍白色燈塔(烽火台)。'
+          },
+          {
+            id: 'd2_8',
+            time: '牛島午餐（二選一）',
+            category: '美食',
+            title: '海女之家：鮑魚粥 或 海鮮麵',
+            korean: '우도 해녀의집',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '午餐二選一（鮑魚粥 / 海鮮麵），吃完記得上 2 樓逛逛紀念品小物。'
+          },
+          {
+            id: 'd2_9',
+            time: '牛島下午茶',
+            category: '美食',
+            title: '西濱白沙灘 & 牛島王子的故事（花生冰淇淋）',
+            korean: '서빈백사',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '珊瑚白沙灘配超藍海水！逛完後還腳踏車、搭船返回城山浦港。'
+          },
+          {
+            id: 'd2_10',
+            time: '傍晚時段',
+            category: '景點',
+            title: '涉地可支（涉地岬）',
+            korean: '섭지코지',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '回濟州本島後順路看海岸懸崖與燈塔夕陽。'
+          },
+          {
+            id: 'd2_11',
+            time: '住宿 Check-in',
+            category: '住宿',
+            title: '錫拉酒店（Tira Hotel）& 汗蒸幕洗澡',
+            korean: '티라호텔',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.hotel,
+            notes: '離城山日出峰超近，晚上好好泡湯洗澡休息，備戰明天 6 點日出！'
+          },
+          {
+            id: 'd2_12',
+            time: '晚餐時間',
+            category: '美食',
+            title: '叔母家湯匙筷子 城山2號店（燉白帶魚）',
+            korean: '숙자네숟가락젓가락 성산2호점',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1580822184713-fc5400e7fe10?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '濟州必吃整條香辣燉白帶魚與烤白帶魚套餐。'
+          },
+          {
+            id: 'd2_13',
+            time: '宵夜採買',
+            category: '美食',
+            title: '超市採買 & 媽媽雞舍炸雞買回飯店吃',
+            korean: '엄마치킨',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '順路逛大超市／小超市補貨零食飲料，外帶媽媽雞舍炸雞當宵夜！'
+          }
+        ]
+      },
+      day3: {
+        id: 'day3',
+        areaBadge: '城山日出峰 ➔ 西歸浦瀑布＆偶來市場 ➔ 涯月住宿',
+        title: 'Day 3｜城山日出・牛沼端划船・三大瀑布・偶來市場',
+        subtitle: '早起攻頂看日出，一路往南玩遍西歸浦瀑布與偶來市場美食，晚上住涯月！',
+        items: [
+          {
+            id: 'd3_1',
+            time: '06:00 出門・07:00 日出',
+            category: '景點',
+            title: '城山日出峰（爬山看日出）',
+            korean: '성산일출봉',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '06:00 準時出發！攻頂約需 25-30 分鐘，清晨山頂風大記得穿防風外套。'
+          },
+          {
+            id: 'd3_2',
+            time: '午餐時間',
+            category: '美食',
+            title: '思思念念的午餐 & 多情家飯捲（偶來市場總店外帶）',
+            korean: '다정이네김밥 본점',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '超人氣排隊韓式紫菜包飯，外帶在車上或野餐吃超方便。'
+          },
+          {
+            id: 'd3_3',
+            time: '下午體驗',
+            category: '景點',
+            title: '牛沼端（透明獨木舟划船）',
+            korean: '쇠소깍',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1544551763-77ef2d0cfc6c?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '淡水與海水交會的翡翠綠峽谷，建議提早現場劃位划船。'
+          },
+          {
+            id: 'd3_4',
+            time: '瀑布巡禮 1',
+            category: '景點',
+            title: '天地淵瀑布（濟州島國家地質公園）',
+            korean: '천지연폭포',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '步道平緩好走，林蔭茂密非常適合散步拍照。'
+          },
+          {
+            id: 'd3_5',
+            time: '瀑布巡禮 2',
+            category: '景點',
+            title: '正房瀑布',
+            korean: '정방폭포',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '亞洲唯一直接從懸崖落入大海中的海岸瀑布，現場看非常震撼！'
+          },
+          {
+            id: 'd3_6',
+            time: '下午美食掃街',
+            category: '美食',
+            title: '西歸浦每日偶來市場',
+            korean: '서귀포매일올레시장',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '必買清單：老奶奶年糕 (할머니떡집 오메기떡)、匠人之家 (장인의 집)、濟成製菓 (제성제과)。'
+          },
+          {
+            id: 'd3_7',
+            time: '順遊景點',
+            category: '景點',
+            title: '藥泉寺',
+            korean: '약천사',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '韓國規模最大的東洋傳統寺廟，橘子園包圍的建築非常壯觀。'
+          },
+          {
+            id: 'd3_8',
+            time: '瀑布巡禮 3',
+            category: '景點',
+            title: '天帝淵瀑布 & 大浦柱狀節理帶',
+            korean: '대포해안주상절리대',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '天帝淵瀑布 (천제연폭포) 仙臨橋＋火山熔岩冷卻形成的六角形海蝕柱奇觀。'
+          },
+          {
+            id: 'd3_9',
+            time: '順路外帶',
+            category: '美食',
+            title: '白種元豬排（연돈）外帶',
+            korean: '연돈',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '超有名起司炸豬排，記得留意預約與外帶取餐規則。'
+          },
+          {
+            id: 'd3_10',
+            time: '採果體驗',
+            category: '景點',
+            title: '樹木與果實 橘子園體驗農場',
+            korean: '나무와열매 체험농장',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1582979512210-99b6a53386f9?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '在濟州橘子園拍美照、體驗現採漢拏峰橘子！'
+          },
+          {
+            id: 'd3_11',
+            time: '下午茶時光',
+            category: '美食',
+            title: '涯月咖啡街（해지개 海景咖啡廳）',
+            korean: '해지개',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '面向涯月海灣的玻璃屋麵包咖啡廳，傍晚看夕陽超美。'
+          },
+          {
+            id: 'd3_12',
+            time: '住宿＆自煮晚餐',
+            category: '住宿',
+            title: 'Stayfolio 設計住宿・超市買食材自煮＋炸雞二選一',
+            korean: '스테이폴리오 제주',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.hotel,
+            notes: '搜尋附近 마트 超市買晚餐食材自己煮！炸雞二選一：bhc치킨 或 마시레치킨。'
+          }
+        ]
+      },
+      day4: {
+        id: 'day4',
+        areaBadge: '涯月 ➔ 濟州市區商圈 ➔ 免稅店＆黑豬肉 ➔ 機場返台',
+        title: 'Day 4｜熔岩公園・Noraba海鮮麵・市區商圈・熟成到黑豬肉',
+        subtitle: '最後一天在涯月吃海鮮麵、市區四大連通商圈大採購，吃完熟成到黑豬肉心滿意足回家！',
+        items: [
+          {
+            id: 'd4_1',
+            time: '上午景點',
+            category: '景點',
+            title: '熔岩地質公園（2026新開景點）',
+            korean: '제주 용암지질공원',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.spot,
+            notes: '2026 全新開幕的火山地質景觀園區，趁早上人少先來踩點！'
+          },
+          {
+            id: 'd4_2',
+            time: '午餐時間',
+            category: '美食',
+            title: 'Noraba 海鮮拉麵',
+            korean: '노라바',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '涯月無敵海景第一排！整隻章魚＋鮑魚＋淡菜海鮮拉麵超鮮甜。'
+          },
+          {
+            id: 'd4_3',
+            time: '飯後飲品',
+            category: '美食',
+            title: '橘子果汁店（귤메달）',
+            korean: '귤메달',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '超好拍的濟州多種品種鮮榨橘子果汁與周邊選品。'
+          },
+          {
+            id: 'd4_4',
+            time: '下午逛街（四區連通）',
+            category: '購物',
+            title: '七星購物街・黑豬肉一條街・中央地下街・東門市場',
+            korean: '동문재래시장',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.shopping,
+            notes: '這四個商圈是連通的！\n🍴 必吃：水餃、烤包子、辣炒排骨年糕、濟羅軒 (제라헌)\n🎁 必逛：禮品店 老鼠&貓、網紅爺爺伴手禮'
+          },
+          {
+            id: 'd4_5',
+            time: '採買補貨',
+            category: '購物',
+            title: '樂天超市 & 新羅免稅百貨（wiggle-wiggle 在二樓）',
+            korean: '롯데마트 제주점',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.shopping,
+            notes: '新羅免稅百貨二樓有超可愛 wiggle-wiggle！樂天超市一次買齊海苔、餅乾、泡麵伴手禮。'
+          },
+          {
+            id: 'd4_6',
+            time: '17:00 - 19:00',
+            category: '美食',
+            title: '晚餐：熟成到 黑豬肉（숙성도）',
+            korean: '숙성도 노형본관',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.food,
+            notes: '濟州島天花板級熟成黑豬肉，專人代烤！務必提前用 CatchTable 候位。'
+          },
+          {
+            id: 'd4_7',
+            time: '20:00',
+            category: '交通',
+            title: '租車中心還車',
+            korean: '제주렌트카 반납',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.transport,
+            notes: '⛽ 還車前記得在附近加油站把油加滿，保留收據後搭接駁車前往機場。'
+          },
+          {
+            id: 'd4_8',
+            time: '20:30 機場・20:40 Check-in・22:40 起飛',
+            category: '交通',
+            title: '濟州國際機場 CJU ➔ 桃園國際機場 TPE',
+            korean: '제주국제공항',
+            naverUrl: '',
+            imageUrl: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=400&q=80',
+            fallbackThumbUrl: SVG_PRESETS.transport,
+            notes: '20:30 抵達機場辦退稅與托運，20:40 Check-in，22:40 班機起飛平安回家！'
+          }
+        ]
+      }
+    };
+
+    // ==========================================
+    // 3. STATE MANAGEMENT & INITIALIZATION
+    // ==========================================
+    function normalizeState(raw) {
+      const safe = (raw && typeof raw === 'object') ? raw : {};
+      const mergedItinerary = {};
+      ['day1', 'day2', 'day3', 'day4'].forEach(dayKey => {
+        const defaultDay = DEFAULT_ITINERARY[dayKey];
+        const rawDay = safe.itinerary && safe.itinerary[dayKey];
+        if (rawDay && Array.isArray(rawDay.items) && rawDay.items.length > 0) {
+          mergedItinerary[dayKey] = {
+            ...defaultDay,
+            ...rawDay,
+            items: rawDay.items.map((item, idx) => {
+              const fallbackItem = defaultDay.items[idx];
+              return {
+                id: item.id || `${dayKey}_${idx}`,
+                time: item.time || '彈性時間',
+                category: item.category || '景點',
+                title: item.title || '未命名景點',
+                korean: item.korean || '',
+                naverUrl: item.naverUrl || '',
+                imageUrl: item.imageUrl || (fallbackItem ? fallbackItem.imageUrl : getFallbackSvgByCategory(item.category)),
+                fallbackThumbUrl: item.fallbackThumbUrl || (fallbackItem ? fallbackItem.fallbackThumbUrl : getFallbackSvgByCategory(item.category)),
+                notes: item.notes || ''
+              };
+            })
+          };
+        } else {
+          mergedItinerary[dayKey] = JSON.parse(JSON.stringify(defaultDay));
+        }
+      });
+
+      const perPerson = Number(safe.perPersonInitialTWD ?? safe.perPersonTwd);
+      const rate = Number(safe.botExchangeRate ?? safe.exchangeRate);
+
+      return {
+        perPersonInitialTWD: (!isNaN(perPerson) && perPerson >= 0) ? perPerson : 25000,
+        memberCount: 4,
+        botExchangeRate: (!isNaN(rate) && rate > 0) ? rate : 0.02717,
+        transactions: Array.isArray(safe.transactions)
+          ? safe.transactions
+          : (Array.isArray(safe.txs) ? safe.txs : []),
+        deletedTxIds: Array.isArray(safe.deletedTxIds) ? safe.deletedTxIds : [],
+        updatedAt: safe.updatedAt || '',
+        itinerary: mergedItinerary
+      };
+    }
+
+    function loadInitialState() {
+      // Check URL hash (#sync=...) first if opened via share link
+      try {
+        const hash = window.location.hash || '';
+        if (hash.includes('sync=')) {
+          const encoded = decodeURIComponent(hash.split('sync=')[1].split('&')[0]);
+          const jsonStr = decodeURIComponent(escape(atob(encoded)));
+          const parsed = JSON.parse(jsonStr);
+          const normalized = normalizeState(parsed);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+          return normalized;
+        }
+      } catch (e) {
+        console.warn('Hash sync parse skipped:', e);
+      }
+
+      // Otherwise load from localStorage or defaults
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return normalizeState(JSON.parse(saved));
+        }
+      } catch (e) {
+        console.warn('LocalStorage read error:', e);
+      }
+      return normalizeState(null);
+    }
+
+    function resolveInitialCloudSyncUrl() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramSync = urlParams.get('sync');
+        if (paramSync && paramSync.startsWith('https://script.google.com/')) {
+          localStorage.setItem(CLOUD_URL_STORAGE_KEY, paramSync.trim());
+          return paramSync.trim();
+        }
+      } catch (e) {}
+
+      if (DEFAULT_SYNC_URL && DEFAULT_SYNC_URL.trim() !== '') {
+        localStorage.setItem(CLOUD_URL_STORAGE_KEY, DEFAULT_SYNC_URL.trim());
+        return DEFAULT_SYNC_URL.trim();
+      }
+
+      try {
+        const storedUrl = localStorage.getItem(CLOUD_URL_STORAGE_KEY);
+        if (storedUrl && storedUrl.trim() !== '') {
+          return storedUrl.trim();
+        }
+      } catch (e) {}
+
+      return '';
+    }
+
+    let appState = loadInitialState();
+    let cloudSyncUrl = resolveInitialCloudSyncUrl();
+    let cloudSyncState = { isSyncing: false, lastSyncedAt: '', lastError: '' };
+    let cloudPollTimer = null;
+    let activeTab = 'day1';
+    let currentFilter = 'all';
+    let walletFilter = 'ALL';
+    let isEditMode = false;
+    let activePhotoTarget = { dayId: 'day1', index: 0 };
+    let modalDraftImageUrl = '';
+    let modalDraftFallbackUrl = '';
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('LocalStorage save warning:', e);
+      }
+      updateMiniWalletBar();
+    }
+
+    function validateAppsScriptUrl(url) {
+      if (!url) return '請先貼上 Google Apps Script 網址';
+      if (!url.startsWith('https://script.google.com/')) return '網址必須以 https://script.google.com/ 開頭';
+      if (!url.endsWith('/exec')) return '網址必須以 /exec 結尾（請複製「網頁應用程式」網址）';
+      return '';
+    }
+
+    function openCloudSyncModal() {
+      const modal = document.getElementById('cloud-modal');
+      document.getElementById('cloud-script-url-input').value = cloudSyncUrl || '';
+      updateCloudStatusUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudSyncModal() {
+      const modal = document.getElementById('cloud-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateCloudStatusUI() {
+      const dotEl = document.getElementById('cloud-status-dot');
+      const titleEl = document.getElementById('cloud-status-title');
+      const subEl = document.getElementById('cloud-status-sub');
+      const modalStatusLine = document.getElementById('cloud-modal-status-line');
+      const modalSyncTime = document.getElementById('cloud-modal-sync-time');
+      const connectedActions = document.getElementById('cloud-connected-actions');
+
+      if (!cloudSyncUrl) {
+        dotEl.textContent = '⚪';
+        titleEl.textContent = '本機模式（點此開啟4人同步）';
+        subEl.textContent = '綁定 Google 試算表後，4 人手機即時共用最新餘額';
+        if (modalStatusLine) modalStatusLine.textContent = '⚪ 目前狀態：尚未連線（僅儲存在本機手機）';
+        if (modalSyncTime) modalSyncTime.textContent = '貼上 Google Apps Script 網址並儲存後，4 人即可共同記帳與查看最新餘額。';
+        if (connectedActions) connectedActions.classList.add('hidden');
+        return;
+      }
+
+      if (connectedActions) connectedActions.classList.remove('hidden');
+
+      if (cloudSyncState.isSyncing) {
+        dotEl.textContent = '🟡';
+        titleEl.textContent = '正在與 Google 試算表同步中...';
+        subEl.textContent = '請稍候 1-2 秒';
+        if (modalStatusLine) modalStatusLine.textContent = '🟡 目前狀態：正在連線同步中...';
+        return;
+      }
+
+      if (cloudSyncState.lastError) {
+        dotEl.textContent = '🔴';
+        titleEl.textContent = '雲端連線異常（點此查看原因）';
+        subEl.textContent = cloudSyncState.lastError;
+        if (modalStatusLine) modalStatusLine.textContent = '🔴 目前狀態：連線失敗';
+        if (modalSyncTime) modalSyncTime.textContent = cloudSyncState.lastError;
+        return;
+      }
+
+      const timeLabel = cloudSyncState.lastSyncedAt
+        ? new Date(cloudSyncState.lastSyncedAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+        : '剛剛';
+
+      dotEl.textContent = '🟢';
+      titleEl.textContent = '4人雲端同步中（即時共用餘額）';
+      subEl.textContent = `已連線 Google 試算表・上次同步 ${timeLabel}`;
+      if (modalStatusLine) modalStatusLine.textContent = '🟢 目前狀態：已成功連線至 Google 試算表！';
+      if (modalSyncTime) modalSyncTime.textContent = `上次同步時間：${timeLabel}（每 20 秒自動背景更新）`;
+    }
+
+    function copyAppsScriptCode() {
+      const code = `function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var data = sheet.getRange('A1').getValue();
+  if (!data) {
+    data = JSON.stringify({
+      perPersonTwd: 25000,
+      memberCount: 4,
+      exchangeRate: 0.02717,
+      txs: [],
+      deletedTxIds: [],
+      updatedAt: ''
+    });
+  }
+  var callback = e && e.parameter && e.parameter.callback;
+  if (callback) {
+    return ContentService.createTextOutput(callback + '(' + data + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(data)
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  if (e && e.postData && e.postData.contents) {
+    sheet.getRange('A1').setValue(e.postData.contents);
+    sheet.getRange('B1').setValue(new Date().toISOString());
+  }
+  var data = sheet.getRange('A1').getValue();
+  return ContentService.createTextOutput(data)
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+      copyTextToClipboard(code, '已複製新版 Google 試算表程式碼！');
+    }
+
+    function buildCloudWalletPayload() {
+      return {
+        perPersonTwd: appState.perPersonInitialTWD,
+        memberCount: 4,
+        exchangeRate: appState.botExchangeRate,
+        txs: appState.transactions,
+        deletedTxIds: appState.deletedTxIds || [],
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function fetchCloudDataJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__jejuJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        const timeoutId = setTimeout(() => {
+          cleanup();
+          reject(new Error('連線超時，請確認 Apps Script 部署權限已設為「所有人」'));
+        }, 9000);
+
+        function cleanup() {
+          clearTimeout(timeoutId);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('無法讀取試算表，請確認網址正確且已發布新版本'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function writeCloudDataNoCors(url, payload) {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    function mergeCloudAndLocalWallet(cloudData, preferLocalSettings = false) {
+      if (!cloudData || typeof cloudData !== 'object') return;
+
+      const cloudDeleted = Array.isArray(cloudData.deletedTxIds) ? cloudData.deletedTxIds : [];
+      const localDeleted = Array.isArray(appState.deletedTxIds) ? appState.deletedTxIds : [];
+      const deletedSet = new Set([...cloudDeleted, ...localDeleted]);
+      appState.deletedTxIds = Array.from(deletedSet);
+
+      const cloudTxs = Array.isArray(cloudData.txs)
+        ? cloudData.txs
+        : (Array.isArray(cloudData.transactions) ? cloudData.transactions : []);
+
+      const txMap = new Map();
+      cloudTxs.forEach(t => {
+        if (t && t.id && !deletedSet.has(t.id)) txMap.set(t.id, t);
+      });
+      appState.transactions.forEach(t => {
+        if (t && t.id && !deletedSet.has(t.id)) txMap.set(t.id, t);
+      });
+
+      appState.transactions = Array.from(txMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!preferLocalSettings) {
+        const cPerPerson = Number(cloudData.perPersonTwd ?? cloudData.perPersonInitialTWD);
+        const cRate = Number(cloudData.exchangeRate ?? cloudData.botExchangeRate);
+        if (!isNaN(cPerPerson) && cPerPerson >= 0 && (cloudData.updatedAt || cloudTxs.length > 0)) {
+          appState.perPersonInitialTWD = cPerPerson;
+        }
+        if (!isNaN(cRate) && cRate > 0 && (cloudData.updatedAt || cloudTxs.length > 0)) {
+          appState.botExchangeRate = cRate;
+        }
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      if (!cloudSyncUrl) return;
+      cloudSyncState.isSyncing = true;
+      cloudSyncState.lastError = '';
+      updateCloudStatusUI();
+
+      try {
+        const cloudData = await fetchCloudDataJsonp(cloudSyncUrl);
+        mergeCloudAndLocalWallet(cloudData, false);
+        cloudSyncState.lastSyncedAt = new Date().toISOString();
+        saveState();
+        if (activeTab === 'wallet') renderMainContent();
+        if (!silent) showToast('✅ 已同步雲端最新公費餘額！', '☁️');
+      } catch (err) {
+        cloudSyncState.lastError = err.message || '同步失敗';
+        if (!silent) showToast(cloudSyncState.lastError, '⚠️');
+      } finally {
+        cloudSyncState.isSyncing = false;
+        updateCloudStatusUI();
+      }
+    }
+
+    async function syncWalletChangeToCloud(overwriteSettings = false) {
+      saveState();
+      if (!cloudSyncUrl) return;
+
+      cloudSyncState.isSyncing = true;
+      cloudSyncState.lastError = '';
+      updateCloudStatusUI();
+
+      try {
+        try {
+          const latestCloud = await fetchCloudDataJsonp(cloudSyncUrl);
+          mergeCloudAndLocalWallet(latestCloud, overwriteSettings);
+        } catch (readErr) {
+          // If first write on empty sheet, proceed with local state
+        }
+
+        const payload = buildCloudWalletPayload();
+        appState.updatedAt = payload.updatedAt;
+        saveState();
+        if (activeTab === 'wallet') renderMainContent();
+
+        await writeCloudDataNoCors(cloudSyncUrl, payload);
+        cloudSyncState.lastSyncedAt = new Date().toISOString();
+        showToast('✅ 已同步最新餘額給所有旅伴！', '☁️');
+      } catch (err) {
+        cloudSyncState.lastError = err.message || '上傳同步失敗';
+        showToast(cloudSyncState.lastError, '⚠️');
+      } finally {
+        cloudSyncState.isSyncing = false;
+        updateCloudStatusUI();
+      }
+    }
+
+    async function manualCloudRefresh() {
+      if (!cloudSyncUrl) {
+        openCloudSyncModal();
+        return;
+      }
+      const icon = document.getElementById('cloud-refresh-icon');
+      if (icon) icon.classList.add('animate-spin');
+      await pullFromCloud(false);
+      if (icon) icon.classList.remove('animate-spin');
+    }
+
+    function startCloudAutoPolling() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      cloudPollTimer = setInterval(() => {
+        if (!document.hidden && cloudSyncUrl && !cloudSyncState.isSyncing) {
+          pullFromCloud(true);
+        }
+      }, 20000);
+    }
+
+    async function handleSaveCloudSyncUrl(e) {
+      e.preventDefault();
+      const rawUrl = document.getElementById('cloud-script-url-input').value.trim();
+      const errMsg = validateAppsScriptUrl(rawUrl);
+      if (errMsg) {
+        showToast(errMsg, '⚠️');
+        return;
+      }
+
+      cloudSyncUrl = rawUrl;
+      localStorage.setItem(CLOUD_URL_STORAGE_KEY, cloudSyncUrl);
+      startCloudAutoPolling();
+      await pullFromCloud(false);
+    }
+
+    async function pushLocalWalletToCloudNow() {
+      const rawUrl = document.getElementById('cloud-script-url-input').value.trim() || cloudSyncUrl;
+      const errMsg = validateAppsScriptUrl(rawUrl);
+      if (errMsg) {
+        showToast(errMsg, '⚠️');
+        return;
+      }
+      cloudSyncUrl = rawUrl;
+      localStorage.setItem(CLOUD_URL_STORAGE_KEY, cloudSyncUrl);
+
+      cloudSyncState.isSyncing = true;
+      cloudSyncState.lastError = '';
+      updateCloudStatusUI();
+      try {
+        const payload = buildCloudWalletPayload();
+        appState.updatedAt = payload.updatedAt;
+        await writeCloudDataNoCors(cloudSyncUrl, payload);
+        await new Promise(r => setTimeout(r, 1200));
+        await fetchCloudDataJsonp(cloudSyncUrl);
+        cloudSyncState.lastSyncedAt = new Date().toISOString();
+        saveState();
+        startCloudAutoPolling();
+        showToast('✅ 已將目前本機帳本上傳至雲端！', '☁️');
+      } catch (err) {
+        cloudSyncState.lastError = err.message || '上傳失敗，請確認權限設為「所有人」';
+        showToast(cloudSyncState.lastError, '⚠️');
+      } finally {
+        cloudSyncState.isSyncing = false;
+        updateCloudStatusUI();
+      }
+    }
+
+    function copyBoundCloudShareUrl() {
+      if (!cloudSyncUrl) {
+        showToast('請先儲存雲端同步網址', '⚠️');
+        return;
+      }
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const shareUrl = `${baseUrl}?sync=${encodeURIComponent(cloudSyncUrl)}`;
+      copyTextToClipboard(shareUrl, '已複製已連線共用網址！貼到 LINE 群組，旅伴點開直接同步');
+    }
+
+    function downloadBoundSyncHtml() {
+      if (!cloudSyncUrl) {
+        showToast('請先儲存雲端同步網址', '⚠️');
+        return;
+      }
+      try {
+        let htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const safeUrl = cloudSyncUrl.replace(/"/g, '\\"');
+        htmlSource = htmlSource.replace(
+          /const DEFAULT_SYNC_URL\s*=\s*["'][^"']*["'];/,
+          `const DEFAULT_SYNC_URL = "${safeUrl}";`
+        );
+        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已下載「index.html」，回到 ezPage 上傳覆蓋 jeju2027 即可！', '📥');
+      } catch (err) {
+        showToast('下載失敗，請改用「複製已連線共用網址」', '⚠️');
+      }
+    }
+
+    function disconnectCloudSync() {
+      cloudSyncUrl = '';
+      localStorage.removeItem(CLOUD_URL_STORAGE_KEY);
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      cloudSyncState = { isSyncing: false, lastSyncedAt: '', lastError: '' };
+      updateCloudStatusUI();
+      closeCloudSyncModal();
+      showToast('已解除雲端連線，恢復為本機模式', '⚪');
+    }
+
+    // ==========================================
+    // 4. SIMPLIFIED CURRENCY FORMULAS & FORMATTERS
+    // ==========================================
+    function formatTWD(num) {
+      return 'NT$ ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function formatKRW(num) {
+      return '₩ ' + Math.round(num).toLocaleString('en-US');
+    }
+
+    function formatRate(rate) {
+      return Number(Number(rate).toFixed(5)).toString();
+    }
+
+    // 韓元折合台幣：Math.round(韓元金額 * 臺銀換匯匯率)
+    function krwToTwd(krwAmount) {
+      return Math.round(Number(krwAmount || 0) * (appState.botExchangeRate || 0.02717));
+    }
+
+    // 台幣換韓元：Math.round(台幣金額 / 臺銀換匯匯率)
+    function twdToKrw(twdAmount, customRate) {
+      const r = Number(customRate || appState.botExchangeRate || 0.02717);
+      return r > 0 ? Math.round(Number(twdAmount || 0) / r) : 0;
+    }
+
+    function getWalletMetrics() {
+      const totalTwdPool = (appState.perPersonInitialTWD || 0) * 4;
+
+      let twdSpent = 0;
+      let twdExchangedOut = 0;
+      let krwExchangedIn = 0;
+      let krwSpent = 0;
+
+      appState.transactions.forEach(t => {
+        if (t.type === 'EXCHANGE') {
+          twdExchangedOut += Number(t.twdOut || 0);
+          krwExchangedIn += Number(t.krwIn || 0);
+        } else if (t.type === 'EXPENSE') {
+          if (t.currency === 'TWD') {
+            twdSpent += Number(t.amount || 0);
+          } else {
+            krwSpent += Number(t.amount || 0);
+          }
+        }
+      });
+
+      const twdRemaining = totalTwdPool - twdSpent - twdExchangedOut;
+      const krwRemaining = krwExchangedIn - krwSpent;
+      const krwRemainingInTwd = krwToTwd(krwRemaining);
+      const totalCombinedValueTwd = twdRemaining + krwRemainingInTwd;
+
+      return {
+        totalTwdPool,
+        twdSpent,
+        twdExchangedOut,
+        twdRemaining,
+        krwExchangedIn,
+        krwSpent,
+        krwRemaining,
+        krwRemainingInTwd,
+        totalCombinedValueTwd,
+        perPersonRefundTwd: Math.round(totalCombinedValueTwd / 4)
+      };
+    }
+
+    function getNaverMapUrl(item) {
+      if (item.naverUrl && item.naverUrl.trim() !== '') {
+        return item.naverUrl.trim();
+      }
+      const query = (item.korean && item.korean.trim() !== '') ? item.korean.trim() : item.title.trim();
+      return `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
+    }
+
+    function handleCardImageError(imgEl) {
+      const step = Number(imgEl.dataset.errStep || '0');
+      const fallbackThumb = imgEl.dataset.fallbackThumb || '';
+      const fallbackSvg = imgEl.dataset.fallbackSvg || SVG_PRESETS.spot;
+
+      if (step === 0 && fallbackThumb && imgEl.src !== fallbackThumb) {
+        imgEl.dataset.errStep = '1';
+        imgEl.src = fallbackThumb;
+      } else if (step <= 1 && imgEl.src !== fallbackSvg) {
+        imgEl.dataset.errStep = '2';
+        imgEl.src = fallbackSvg;
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 480, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            try {
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (err) {
+        showToast('複製失敗，請手動選取複製', '⚠️');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ==========================================
+    // 5. TOP STICKY BAR & NAVIGATION TABS
+    // ==========================================
+    const TABS = [
+      { id: 'day1', label: 'Day 1｜咸德東部' },
+      { id: 'day2', label: 'Day 2｜牛島・城山' },
+      { id: 'day3', label: 'Day 3｜日出・西歸浦' },
+      { id: 'day4', label: 'Day 4｜涯月・市區' },
+      { id: 'prep', label: '🏨 住宿＆行前' },
+      { id: 'wallet', label: '💰 公費帳本' }
+    ];
+
+    function renderNavTabs() {
+      const nav = document.getElementById('nav-tabs');
+      nav.innerHTML = TABS.map(tab => {
+        const isActive = activeTab === tab.id;
+        const isWallet = tab.id === 'wallet';
+        let classes = 'shrink-0 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer ';
+        if (isActive) {
+          classes += isWallet
+            ? 'bg-tangerine-500 text-white shadow-xs'
+            : 'bg-ocean-600 text-white shadow-xs';
+        } else {
+          classes += isWallet
+            ? 'bg-orange-50 text-tangerine-700 border border-orange-200 hover:bg-orange-100'
+            : 'bg-slate-50 text-slate-600 border border-slate-200 hover:border-ocean-300 hover:text-slate-900';
+        }
+        return `<button onclick="switchTab('${tab.id}')" class="${classes}">${tab.label}</button>`;
+      }).join('');
+    }
+
+    function updateMiniWalletBar() {
+      const m = getWalletMetrics();
+      const twdEl = document.getElementById('mini-twd-remaining');
+      const krwEl = document.getElementById('mini-krw-remaining');
+
+      twdEl.textContent = formatTWD(m.twdRemaining);
+      twdEl.className = `text-xs sm:text-base font-black truncate mt-0.5 ${m.twdRemaining < 0 ? 'text-rose-600' : 'text-blue-700'}`;
+
+      krwEl.textContent = formatKRW(m.krwRemaining);
+      krwEl.className = `text-xs sm:text-base font-black truncate mt-0.5 ${m.krwRemaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById('edit-mode-btn');
+      const btnText = document.getElementById('edit-mode-btn-text');
+      const banner = document.getElementById('edit-mode-banner');
+
+      if (isEditMode) {
+        btn.className = 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-full border transition active:scale-95 bg-amber-500 text-white border-amber-600 shadow-xs';
+        btnText.textContent = '結束編輯';
+        banner.classList.remove('hidden');
+        if (!['day1', 'day2', 'day3', 'day4'].includes(activeTab)) {
+          activeTab = 'day1';
+          renderNavTabs();
+        }
+        showToast('已開啟編輯模式，可移動、更換圖片或綁定 Naver 短網址', '✏️');
+      } else {
+        btn.className = 'inline-flex items-center gap-1 text-[11px] sm:text-xs font-extrabold px-2.5 py-1.5 rounded-full border transition active:scale-95 bg-orange-50 text-tangerine-700 border-orange-200 hover:bg-orange-100';
+        btnText.textContent = '編輯行程';
+        banner.classList.add('hidden');
+      }
+      renderMainContent();
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      currentFilter = 'all';
+      renderNavTabs();
+      renderMainContent();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      renderMainContent();
+    }
+
+    // ==========================================
+    // 6. MAIN VIEW ROUTER & DAY TIMELINE CARDS
+    // ==========================================
+    function renderMainContent() {
+      const container = document.getElementById('app-content');
+      if (['day1', 'day2', 'day3', 'day4'].includes(activeTab)) {
+        container.innerHTML = renderDayView(appState.itinerary[activeTab]);
+      } else if (activeTab === 'prep') {
+        container.innerHTML = renderPrepAndHotelsView();
+      } else if (activeTab === 'wallet') {
+        container.innerHTML = renderWalletView();
+      }
+      refreshIcons();
+    }
+
+    function getCategoryBadgeStyle(category) {
+      switch (category) {
+        case '美食': return 'bg-orange-100 text-orange-800 border-orange-200';
+        case '景點': return 'bg-sky-100 text-sky-800 border-sky-200';
+        case '交通': return 'bg-indigo-100 text-indigo-800 border-indigo-200';
+        case '購物': return 'bg-amber-100 text-amber-800 border-amber-200';
+        case '住宿': return 'bg-purple-100 text-purple-800 border-purple-200';
+        default: return 'bg-slate-100 text-slate-800 border-slate-200';
+      }
+    }
+
+    function getCategoryEmoji(category) {
+      switch (category) {
+        case '美食': return '🍴';
+        case '景點': return '📍';
+        case '交通': return '🚗';
+        case '購物': return '🛍️';
+        case '住宿': return '🏨';
+        default: return '📌';
+      }
+    }
+
+    function renderDayView(dayObj) {
+      const dayLabelShort = dayObj.id.replace('day', 'Day ');
+      const itemsWithOrigIdx = dayObj.items.map((item, origIdx) => ({ ...item, origIdx }));
+      const filteredItems = itemsWithOrigIdx.filter(item => {
+        if (isEditMode || currentFilter === 'all') return true;
+        return item.category === currentFilter;
+      });
+
+      const filters = [
+        { key: 'all', label: `全部 (${dayObj.items.length})` },
+        { key: '美食', label: '🍴 美食' },
+        { key: '景點', label: '📍 景點' },
+        { key: '購物', label: '🛍️ 購物' },
+        { key: '交通', label: '🚗 交通' },
+        { key: '住宿', label: '🏨 住宿' }
+      ];
+
+      return `
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sky-100 card-shadow mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-ocean-700 bg-ocean-50 px-2.5 py-1 rounded-full border border-sky-200">
+              <span>🗺️ 路線區域：${dayObj.areaBadge}</span>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400">💡 點擊縮圖可放大或更換照片</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 leading-snug">${dayObj.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">${dayObj.subtitle}</p>
+
+          ${!isEditMode ? `
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-4 pt-3 border-t border-slate-100">
+              ${filters.map(f => {
+                const active = currentFilter === f.key;
+                return `
+                  <button
+                    onclick="setFilter('${f.key}')"
+                    class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                      active
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }"
+                  >${f.label}</button>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="relative pl-4 sm:pl-5 border-l-2 border-sky-200 space-y-4 ml-2">
+          ${filteredItems.map((item) => {
+            const idx = item.origIdx;
+            const badgeStyle = getCategoryBadgeStyle(item.category);
+            const catEmoji = getCategoryEmoji(item.category);
+            const naverUrl = getNaverMapUrl(item);
+            const hasCustomUrl = Boolean(item.naverUrl && item.naverUrl.trim() !== '');
+            const safeTitle = item.title.replace(/'/g, "\\'");
+            const safeKorean = (item.korean || '').replace(/'/g, "\\'");
+            const fallbackSvg = getFallbackSvgByCategory(item.category);
+            const imgSrc = item.imageUrl || fallbackSvg;
+            const fallbackThumb = item.fallbackThumbUrl || fallbackSvg;
+
+            return `
+              <article class="relative bg-white rounded-3xl p-4 border ${isEditMode ? 'border-amber-300 ring-2 ring-amber-100' : 'border-sky-100'} card-shadow transition">
+                <span class="absolute -left-[25px] sm:-left-[29px] top-5 w-4 h-4 rounded-full bg-ocean-500 border-4 border-white shadow-xs"></span>
+
+                ${isEditMode ? `
+                  <div class="flex flex-wrap items-center justify-between gap-1.5 bg-amber-50 border border-amber-200 rounded-2xl p-2 mb-3">
+                    <span class="text-[11px] font-black text-amber-900 px-1.5">第 ${idx + 1} 站</span>
+                    <div class="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onclick="moveItineraryItem('${dayObj.id}', ${idx}, -1)"
+                        ${idx === 0 ? 'disabled' : ''}
+                        class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-xs font-bold text-slate-700 disabled:opacity-40 hover:bg-amber-100"
+                      >⬆️ 上移</button>
+                      <button
+                        type="button"
+                        onclick="moveItineraryItem('${dayObj.id}', ${idx}, 1)"
+                        ${idx === dayObj.items.length - 1 ? 'disabled' : ''}
+                        class="px-2 py-1 rounded-lg bg-white border border-amber-200 text-xs font-bold text-slate-700 disabled:opacity-40 hover:bg-amber-100"
+                      >⬇️ 下移</button>
+                      <button
+                        type="button"
+                        onclick="openItemModal('${dayObj.id}', ${idx})"
+                        class="px-2.5 py-1 rounded-lg bg-ocean-600 text-white text-xs font-bold hover:bg-ocean-700"
+                      >✏️ 編輯/換圖</button>
+                      <button
+                        type="button"
+                        onclick="deleteItineraryItem('${dayObj.id}', ${idx})"
+                        class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200"
+                      >🗑️ 刪除</button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-ocean-600 text-white text-xs font-black">
+                      ${idx + 1}
+                    </span>
+                    <span class="text-xs font-extrabold text-slate-800 bg-sky-50 border border-sky-100 px-2.5 py-1 rounded-lg">
+                      ⏰ ${item.time}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${hasCustomUrl ? `
+                      <span class="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                        🔗 專屬短網址
+                      </span>
+                    ` : ''}
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${badgeStyle}">
+                      ${catEmoji} ${item.category}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                      ${item.title}
+                    </h3>
+
+                    ${item.korean ? `
+                      <div class="mt-1.5 flex items-center gap-1.5 min-w-0">
+                        <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg select-all truncate">
+                          🇰🇷 ${item.korean}
+                        </span>
+                        <button
+                          type="button"
+                          onclick="copyTextToClipboard('${safeKorean}', '已複製韓文店名：${safeKorean}')"
+                          title="複製韓文店名"
+                          class="text-[11px] font-extrabold text-ocean-700 hover:text-ocean-800 bg-ocean-50 hover:bg-ocean-100 px-2 py-0.5 rounded-lg border border-sky-200 transition active:scale-95 shrink-0"
+                        >
+                          複製
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="openPhotoModal('${dayObj.id}', ${idx})"
+                    title="點擊放大預覽或更換代表圖片"
+                    class="group relative w-[74px] h-[74px] sm:w-[86px] sm:h-[86px] rounded-2xl overflow-hidden border-2 border-sky-100 shadow-xs shrink-0 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-ocean-500 active:scale-95 transition"
+                  >
+                    <img
+                      src="${imgSrc}"
+                      data-err-step="0"
+                      data-fallback-thumb="${fallbackThumb}"
+                      data-fallback-svg="${fallbackSvg}"
+                      onerror="handleCardImageError(this)"
+                      alt="${item.title}"
+                      loading="lazy"
+                      class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    />
+                    <span class="absolute bottom-1 right-1 bg-slate-900/70 backdrop-blur-xs text-white text-[10px] px-1.5 py-0.5 rounded-lg leading-none shadow-xs">
+                      📷
+                    </span>
+                  </button>
+                </div>
+
+                ${item.notes ? `
+                  <div class="mt-2.5 bg-slate-50/90 rounded-2xl p-2.5 border border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                    ${item.notes}
+                  </div>
+                ` : ''}
+
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <a
+                    href="${naverUrl}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-center gap-1.5 bg-naver-500 hover:bg-naver-600 active:scale-[0.98] text-white font-black text-xs sm:text-sm py-2.5 px-3 rounded-xl shadow-xs transition whitespace-nowrap"
+                  >
+                    <span class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-white text-naver-600 font-black text-[11px] leading-none shrink-0">N</span>
+                    <span>Naver</span>
+                  </a>
+                  <button
+                    type="button"
+                    onclick="openQuickExpenseModal('${safeTitle}', '${dayLabelShort}', 'KRW')"
+                    class="flex items-center justify-center gap-1 bg-tangerine-50 hover:bg-tangerine-100 active:scale-[0.98] text-tangerine-700 border border-tangerine-200 font-extrabold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition whitespace-nowrap"
+                  >
+                    <span>💰 記帳</span>
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="mt-5 pl-4 sm:pl-5 ml-2">
+          <button
+            type="button"
+            onclick="openItemModal('${dayObj.id}', -1)"
+            class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-sky-300 bg-white/80 hover:bg-sky-50 text-ocean-700 font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99]"
+          >
+            <span>＋ 在 ${dayLabelShort} 底部新增行程 / 備選景點</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 7. PREP & HOTELS TAB VIEW
+    // ==========================================
+    function renderPrepAndHotelsView() {
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sky-100 card-shadow">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xl">✈️</span>
+              <h2 class="text-lg font-black text-slate-900">航班時刻 ＆ 自駕租車資訊</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-3.5">
+                <span class="inline-block text-[11px] font-extrabold bg-ocean-600 text-white px-2.5 py-0.5 rounded-full mb-1.5">去程航班</span>
+                <p class="font-black text-slate-900 text-base">桃園 TPE ➔ 濟州 CJU</p>
+                <p class="text-slate-700 font-bold mt-1">01:30 - 03:05 出發 ➔ 06:05 抵達</p>
+                <p class="text-xs text-slate-500 mt-1">12:30-01:00 浩家門口集合出發；06:30 出機場搭接駁車至租車中心取車。</p>
+              </div>
+
+              <div class="bg-orange-50/80 border border-orange-200 rounded-2xl p-3.5">
+                <span class="inline-block text-[11px] font-extrabold bg-tangerine-500 text-white px-2.5 py-0.5 rounded-full mb-1.5">回程航班</span>
+                <p class="font-black text-slate-900 text-base">濟州 CJU ➔ 桃園 TPE</p>
+                <p class="text-slate-700 font-bold mt-1">20:00 還車 ➔ 22:40 班機起飛</p>
+                <p class="text-xs text-slate-500 mt-1">20:00 加滿油還車、20:30 到機場退稅托運、20:40 Check-in。</p>
+              </div>
+            </div>
+
+            <div class="mt-3.5 bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+              <p class="text-xs font-black text-amber-900 mb-1.5">📋 行前必備檢查清單（4人提醒）</p>
+              <ul class="text-xs text-amber-950 space-y-1.5 font-medium list-disc pl-4">
+                <li><strong>出發前 3 天：</strong>務必線上填寫「韓國電子入境卡（e-Arrival Card）」。</li>
+                <li><strong>自駕證件：</strong>駕駛需隨身攜帶<strong>台灣駕照正本 ＋ 國際駕照 ＋ 護照正本</strong>。</li>
+                <li><strong>手機必裝 App：</strong>Naver Map（韓國導航）、CatchTable（倫敦貝果/熟成到線上抽號碼牌）、Papago 翻譯。</li>
+                <li><strong>隨身常備藥：</strong>Day 2 搭牛島船與飛揚快艇前 30 分鐘記得先吃暈船藥！</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sky-100 card-shadow space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl">🏨</span>
+                <h2 class="text-lg font-black text-slate-900">住宿飯店導航清單</h2>
+              </div>
+              <button
+                onclick="openQuickExpenseModal('✈️ 機票住宿費用', '行前', 'TWD')"
+                class="text-xs font-extrabold bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full hover:bg-blue-100 transition"
+              >
+                🇹🇼 記台幣住宿費
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">Day 1 住宿｜咸德海灘旁</span>
+                <span class="text-xs font-bold text-slate-500">18:00 Check-in</span>
+              </div>
+              <h3 class="text-base font-black text-slate-900">Hotel Sweet Castle（호텔 스위트캐슬）</h3>
+              <p class="text-xs text-slate-600">緊鄰咸德犀牛峰海邊，晚上步行就能逛漢拏廣場烤肉、橘子紀念品店與 24H 小廢物店。</p>
+              <div class="flex gap-2 pt-1">
+                <a
+                  href="https://map.naver.com/p/search/${encodeURIComponent('호텔 스위트캐슬')}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 flex items-center justify-center gap-1.5 bg-naver-500 hover:bg-naver-600 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition"
+                >
+                  <span class="bg-white text-naver-600 w-4 h-4 rounded-xs inline-flex items-center justify-center font-black text-[10px]">N</span>
+                  <span>開啟 Naver 地圖</span>
+                </a>
+                <button
+                  onclick="copyTextToClipboard('호텔 스위트캐슬', '已複製：호텔 스위트캐슬')"
+                  class="px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700"
+                >複製韓文</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">Day 2 住宿｜城山日出峰旁</span>
+                <span class="text-xs font-bold text-slate-500">鄰近隔日日出攻頂</span>
+              </div>
+              <h3 class="text-base font-black text-slate-900">錫拉酒店（티라호텔 / Tira Hotel）</h3>
+              <p class="text-xs text-slate-600">位於城山區域，距離城山日出峰極近，方便 Day 3 早上 06:00 準時出發爬山看日出。</p>
+              <div class="flex gap-2 pt-1">
+                <a
+                  href="https://map.naver.com/p/search/${encodeURIComponent('티라호텔')}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 flex items-center justify-center gap-1.5 bg-naver-500 hover:bg-naver-600 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition"
+                >
+                  <span class="bg-white text-naver-600 w-4 h-4 rounded-xs inline-flex items-center justify-center font-black text-[10px]">N</span>
+                  <span>開啟 Naver 地圖</span>
+                </a>
+                <button
+                  onclick="copyTextToClipboard('티라호텔', '已複製：티라호텔')"
+                  class="px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700"
+                >複製韓文</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">Day 3 住宿｜涯月設計感住宿</span>
+                <span class="text-xs font-bold text-slate-500">晚間自煮晚餐＆炸雞</span>
+              </div>
+              <h3 class="text-base font-black text-slate-900">Stayfolio 精選設計住宿</h3>
+              <p class="text-xs text-slate-600">晚上採買超市食材回住宿自己煮晚餐、搭配韓國炸雞放鬆。</p>
+              <div class="flex gap-2 pt-1">
+                <a
+                  href="https://map.naver.com/p/search/${encodeURIComponent('스테이폴리오 제주')}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 flex items-center justify-center gap-1.5 bg-naver-500 hover:bg-naver-600 text-white font-extrabold text-xs py-2.5 px-3 rounded-xl transition"
+                >
+                  <span class="bg-white text-naver-600 w-4 h-4 rounded-xs inline-flex items-center justify-center font-black text-[10px]">N</span>
+                  <span>開啟 Naver 地圖</span>
+                </a>
+                <button
+                  onclick="copyTextToClipboard('스테이폴리오', '已複製：스테이폴리오')"
+                  class="px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700"
+                >複製韓文</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 8. CLEAN LEDGER WALLET TAB VIEW
+    // ==========================================
+    function setWalletFilter(filterKey) {
+      walletFilter = filterKey;
+      renderMainContent();
+    }
+
+    function updatePerPersonInitialTWD(val) {
+      const num = Number(val);
+      if (num >= 0) {
+        appState.perPersonInitialTWD = num;
+        renderMainContent();
+        if (cloudSyncUrl) {
+          syncWalletChangeToCloud(true);
+        } else {
+          saveState();
+          showToast('已更新每人預收金額', '💵');
+        }
+      }
+    }
+
+    function updateBotRate(val) {
+      const num = Number(val);
+      if (num > 0) {
+        appState.botExchangeRate = num;
+        renderMainContent();
+        if (cloudSyncUrl) {
+          syncWalletChangeToCloud(true);
+        } else {
+          saveState();
+          showToast(`臺銀換匯匯率已更新為 ${formatRate(num)}`, '💱');
+        }
+      }
+    }
+
+    function renderWalletView() {
+      const m = getWalletMetrics();
+      const filteredTx = appState.transactions.filter(t => {
+        if (walletFilter === 'ALL') return true;
+        if (walletFilter === 'EXCHANGE') return t.type === 'EXCHANGE';
+        if (walletFilter === 'KRW') return t.type === 'EXPENSE' && t.currency === 'KRW';
+        if (walletFilter === 'TWD') return t.type === 'EXPENSE' && t.currency === 'TWD';
+        return true;
+      });
+
+      const filterPills = [
+        { key: 'ALL', label: `全部 (${appState.transactions.length})` },
+        { key: 'KRW', label: '🇰🇷 韓元' },
+        { key: 'TWD', label: '🇹🇼 台幣' },
+        { key: 'EXCHANGE', label: '💱 換匯' }
+      ];
+
+      return `
+        <div class="space-y-4">
+          <!-- Top Streamlined Overview Card -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sky-100 card-shadow space-y-3.5">
+            <!-- Row 1: Editable Initial Pool & Single BOT Exchange Rate -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Initial Pool Inline Editor -->
+              <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-extrabold text-blue-800">💰 預收總額（4人 × 每人台幣）</p>
+                  <p class="text-sm sm:text-base font-black text-blue-950 mt-0.5">
+                    4人 × NT$ ${appState.perPersonInitialTWD.toLocaleString()} = <span class="text-blue-700">${formatTWD(m.totalTwdPool)}</span>
+                  </p>
+                </div>
+                <label class="shrink-0 flex flex-col items-end">
+                  <span class="text-[10px] font-bold text-blue-600 mb-0.5">點此改單人額</span>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    value="${appState.perPersonInitialTWD}"
+                    min="0"
+                    step="1000"
+                    onchange="updatePerPersonInitialTWD(this.value)"
+                    class="w-24 text-right px-2 py-1 rounded-xl border border-blue-300 bg-white font-black text-xs text-blue-900 focus:border-blue-600 outline-none"
+                  />
+                </label>
+              </div>
+
+              <!-- Single BOT Rate Inline Editor -->
+              <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div>
+                  <p class="text-[11px] font-extrabold text-purple-800">💱 臺銀換匯匯率（1 韓元 = ? 台幣）</p>
+                  <p class="text-sm sm:text-base font-black text-purple-950 mt-0.5">
+                    臺銀換匯匯率：<span class="text-purple-700">${formatRate(appState.botExchangeRate)}</span>
+                  </p>
+                </div>
+                <label class="shrink-0 flex flex-col items-end">
+                  <span class="text-[10px] font-bold text-purple-600 mb-0.5">點此改匯率</span>
+                  <input
+                    type="number"
+                    inputmode="decimal"
+                    value="${formatRate(appState.botExchangeRate)}"
+                    min="0.0001"
+                    step="0.00001"
+                    onchange="updateBotRate(this.value)"
+                    class="w-24 text-right px-2 py-1 rounded-xl border border-purple-300 bg-white font-black text-xs text-purple-900 focus:border-purple-600 outline-none"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <!-- Row 2: Two Clear Balances -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                <p class="text-xs font-extrabold text-slate-500">🇹🇼 剩餘台幣公費</p>
+                <p class="text-lg sm:text-xl font-black mt-0.5 ${m.twdRemaining < 0 ? 'text-rose-600' : 'text-blue-700'}">
+                  ${formatTWD(m.twdRemaining)}
+                </p>
+                <p class="text-[11px] text-slate-400 mt-0.5">
+                  已扣台幣 ${formatTWD(m.twdSpent)}・換匯 ${formatTWD(m.twdExchangedOut)}
+                </p>
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                <p class="text-xs font-extrabold text-slate-500">🇰🇷 剩餘韓元現金</p>
+                <p class="text-lg sm:text-xl font-black mt-0.5 ${m.krwRemaining < 0 ? 'text-rose-600' : 'text-emerald-700'}">
+                  ${formatKRW(m.krwRemaining)}
+                </p>
+                <p class="text-[11px] text-slate-500 font-semibold mt-0.5">
+                  約 ${formatTWD(m.krwRemainingInTwd)}（已花 ${formatKRW(m.krwSpent)}）
+                </p>
+              </div>
+            </div>
+
+            <!-- Row 3: Return Settlement Summary + Share Button -->
+            <div class="bg-gradient-to-r from-ocean-950 to-ocean-800 text-white rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+              <div>
+                <p class="text-[11px] font-bold text-sky-200">🏁 回國結算：剩餘台幣 + 剩餘韓元折合台幣</p>
+                <p class="text-sm sm:text-base font-black mt-0.5">
+                  總剩餘 ${formatTWD(m.totalCombinedValueTwd)}（每人平均退回 <span class="text-amber-300">${formatTWD(m.perPersonRefundTwd)}</span>）
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="copySummaryToClipboard()"
+                class="shrink-0 bg-tangerine-500 hover:bg-tangerine-600 active:scale-95 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-xs transition"
+              >
+                📋 複製明細傳給朋友
+              </button>
+            </div>
+          </div>
+
+          <!-- Clean Transaction Ledger List -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border border-sky-100 card-shadow">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-base font-black text-slate-900">🧾 公費流水帳明細</h3>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="openQuickExpenseModal()"
+                  class="text-xs font-extrabold bg-tangerine-50 text-tangerine-700 border border-tangerine-200 px-2.5 py-1.5 rounded-xl hover:bg-tangerine-100 transition"
+                >
+                  ＋ 記一筆
+                </button>
+                <button
+                  type="button"
+                  onclick="openExchangeModal()"
+                  class="text-xs font-extrabold bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-1.5 rounded-xl hover:bg-purple-100 transition"
+                >
+                  💱 換韓元
+                </button>
+              </div>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-3 border-b border-slate-100">
+              ${filterPills.map(pill => {
+                const active = walletFilter === pill.key;
+                return `
+                  <button
+                    type="button"
+                    onclick="setWalletFilter('${pill.key}')"
+                    class="shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold transition ${
+                      active
+                        ? 'bg-slate-900 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }"
+                  >${pill.label}</button>
+                `;
+              }).join('')}
+            </div>
+
+            ${filteredTx.length === 0 ? `
+              <div class="text-center py-8 px-4 bg-sky-50/50 rounded-2xl border border-dashed border-sky-200">
+                <p class="text-2xl mb-1.5">🍊</p>
+                <p class="text-sm font-bold text-slate-700">目前還沒有紀錄</p>
+                <p class="text-xs text-slate-500 mt-1">點擊上方「💱 換韓元」或「＋ 記一筆」，3 秒就能完成記帳！</p>
+              </div>
+            ` : `
+              <div class="divide-y divide-slate-100">
+                ${filteredTx.map(tx => {
+                  if (tx.type === 'EXCHANGE') {
+                    return `
+                      <div class="py-3 flex items-center justify-between gap-2.5">
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-black bg-purple-100 text-purple-800 px-2 py-0.5 rounded-md">💱 換匯</span>
+                            <span class="text-sm font-extrabold text-slate-900 truncate">臺銀換韓元（匯率 ${formatRate(tx.rate)}）</span>
+                          </div>
+                          <p class="text-xs font-bold text-slate-500 mt-0.5">
+                            -${formatTWD(tx.twdOut)} ➔ <span class="text-emerald-700">+${formatKRW(tx.krwIn)}</span>
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onclick="deleteTransaction('${tx.id}')"
+                          class="shrink-0 text-xs font-bold text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 px-2.5 py-1.5 rounded-xl transition"
+                        >
+                          刪除
+                        </button>
+                      </div>
+                    `;
+                  }
+
+                  const isTwd = tx.currency === 'TWD';
+                  const approxTwd = !isTwd ? krwToTwd(tx.amount) : 0;
+
+                  return `
+                    <div class="py-3 flex items-center justify-between gap-2.5">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-1.5">
+                          <span class="shrink-0 text-[10px] font-black ${isTwd ? 'bg-blue-100 text-blue-800' : 'bg-slate-800 text-white'} px-2 py-0.5 rounded-md">
+                            ${tx.day}
+                          </span>
+                          <span class="text-sm font-extrabold text-slate-900 truncate">${tx.title}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="text-xs sm:text-sm font-black ${isTwd ? 'text-blue-700' : 'text-rose-600'}">
+                            -${isTwd ? formatTWD(tx.amount) : formatKRW(tx.amount)}
+                          </span>
+                          ${!isTwd ? `<span class="text-[11px] font-semibold text-slate-400">約 ${formatTWD(approxTwd)}</span>` : ''}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onclick="deleteTransaction('${tx.id}')"
+                        class="shrink-0 text-xs font-bold text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 px-2.5 py-1.5 rounded-xl transition"
+                      >
+                        刪除
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 9. 3-SECOND QUICK EXPENSE MODAL HANDLERS
+    // ==========================================
+    const EXPENSE_DAYS = ['行前', 'Day 1', 'Day 2', 'Day 3', 'Day 4'];
+
+    function renderExpenseDayPills(selectedDay) {
+      const container = document.getElementById('exp-day-pills');
+      container.innerHTML = EXPENSE_DAYS.map(d => {
+        const active = selectedDay === d;
+        return `
+          <button
+            type="button"
+            onclick="selectQuickDay('${d}')"
+            class="py-2 px-1 rounded-xl text-xs font-extrabold border transition ${
+              active
+                ? 'bg-ocean-600 text-white border-ocean-600 shadow-xs'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+            }"
+          >${d}</button>
+        `;
+      }).join('');
+    }
+
+    function selectQuickDay(dayStr) {
+      document.getElementById('exp-day').value = dayStr;
+      renderExpenseDayPills(dayStr);
+    }
+
+    function setQuickCurrency(curr) {
+      document.getElementById('exp-currency').value = curr;
+      const btnKrw = document.getElementById('btn-curr-krw');
+      const btnTwd = document.getElementById('btn-curr-twd');
+      const amountLabel = document.getElementById('exp-amount-label');
+      const symbolEl = document.getElementById('exp-currency-symbol');
+      const submitBtn = document.getElementById('exp-submit-btn');
+
+      if (curr === 'TWD') {
+        btnTwd.className = 'py-3 px-2.5 rounded-2xl border-2 border-blue-600 bg-blue-50 text-blue-950 text-xs font-black flex flex-col items-center justify-center gap-0.5 transition shadow-xs';
+        btnKrw.className = 'py-3 px-2.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 text-xs font-bold flex flex-col items-center justify-center gap-0.5 transition';
+        amountLabel.textContent = '3️⃣ 金額 (台幣 TWD)';
+        symbolEl.textContent = 'NT$';
+        submitBtn.className = 'w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-black text-base shadow-lg transition mt-1';
+      } else {
+        btnKrw.className = 'py-3 px-2.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-xs font-black flex flex-col items-center justify-center gap-0.5 transition shadow-xs';
+        btnTwd.className = 'py-3 px-2.5 rounded-2xl border-2 border-slate-200 bg-white text-slate-500 text-xs font-bold flex flex-col items-center justify-center gap-0.5 transition';
+        amountLabel.textContent = '3️⃣ 金額 (韓元 KRW)';
+        symbolEl.textContent = '₩';
+        submitBtn.className = 'w-full py-3.5 rounded-2xl bg-tangerine-500 hover:bg-tangerine-600 active:scale-[0.99] text-white font-black text-base shadow-lg transition mt-1';
+      }
+      updateQuickExpensePreview();
+    }
+
+    function applyQuickTag(tagLabel) {
+      const input = document.getElementById('exp-title');
+      input.value = tagLabel;
+      if (tagLabel.includes('機票住宿')) {
+        setQuickCurrency('TWD');
+        selectQuickDay('行前');
+      }
+      document.getElementById('exp-amount').focus();
+    }
+
+    function multiplyQuickAmountByFour() {
+      const input = document.getElementById('exp-amount');
+      const val = Number(input.value);
+      if (val > 0) {
+        input.value = Math.round(val * 4);
+        updateQuickExpensePreview();
+        showToast('已乘以 4 人總價！', '🧮');
+      } else {
+        showToast('請先輸入單人金額', '💡');
+      }
+    }
+
+    function updateQuickExpensePreview() {
+      const curr = document.getElementById('exp-currency').value;
+      const val = Number(document.getElementById('exp-amount').value) || 0;
+      const previewEl = document.getElementById('exp-approx-preview');
+
+      if (curr === 'KRW') {
+        const approxTwd = krwToTwd(val);
+        previewEl.className = 'text-xs font-bold text-emerald-700 mt-1.5 pl-1';
+        previewEl.textContent = `約 ${formatTWD(approxTwd)}（以臺銀匯率 ${formatRate(appState.botExchangeRate)} 計算）`;
+      } else {
+        previewEl.className = 'text-xs font-bold text-blue-700 mt-1.5 pl-1';
+        previewEl.textContent = `直接從台幣公費扣除（每人平均 ${formatTWD(val / 4)}）`;
+      }
+    }
+
+    function openQuickExpenseModal(prefillTitle = '', prefillDay = '', defaultCurrency = 'KRW') {
+      const modal = document.getElementById('expense-modal');
+      let defaultDay = prefillDay;
+      if (!defaultDay) {
+        if (['day1', 'day2', 'day3', 'day4'].includes(activeTab)) {
+          defaultDay = activeTab.replace('day', 'Day ');
+        } else {
+          defaultDay = 'Day 1';
+        }
+      }
+
+      document.getElementById('exp-title').value = prefillTitle;
+      document.getElementById('exp-amount').value = '';
+      selectQuickDay(EXPENSE_DAYS.includes(defaultDay) ? defaultDay : 'Day 1');
+      setQuickCurrency(defaultCurrency);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        if (prefillTitle) {
+          document.getElementById('exp-amount').focus();
+        } else {
+          document.getElementById('exp-title').focus();
+        }
+      }, 60);
+    }
+
+    function closeQuickExpenseModal() {
+      const modal = document.getElementById('expense-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveQuickExpense(e) {
+      e.preventDefault();
+      const currency = document.getElementById('exp-currency').value;
+      const title = document.getElementById('exp-title').value.trim();
+      const day = document.getElementById('exp-day').value;
+      const amount = Number(document.getElementById('exp-amount').value);
+
+      if (!title || amount <= 0) return;
+
+      appState.transactions.unshift({
+        id: 'exp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'EXPENSE',
+        currency,
+        title,
+        day,
+        amount,
+        createdAt: Date.now()
+      });
+
+      closeQuickExpenseModal();
+      if (activeTab === 'wallet') {
+        renderMainContent();
+      }
+      const formatted = currency === 'TWD' ? formatTWD(amount) : formatKRW(amount);
+      if (cloudSyncUrl) {
+        showToast(`已扣款 ${formatted}，正在同步給旅伴...`, '⏳');
+        syncWalletChangeToCloud(false);
+      } else {
+        saveState();
+        showToast(`已扣除 ${formatted}（${title}）`, '✅');
+      }
+    }
+
+    // ==========================================
+    // 10. SIMPLIFIED EXCHANGE MODAL HANDLERS
+    // ==========================================
+    function openExchangeModal() {
+      const modal = document.getElementById('exchange-modal');
+      document.getElementById('ex-twd').value = '';
+      document.getElementById('ex-rate').value = formatRate(appState.botExchangeRate);
+      document.getElementById('ex-krw').value = '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('ex-twd').focus(), 60);
+    }
+
+    function closeExchangeModal() {
+      const modal = document.getElementById('exchange-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleExchangeTwdOrRateInput() {
+      const twd = Number(document.getElementById('ex-twd').value) || 0;
+      const rate = Number(document.getElementById('ex-rate').value) || 0;
+      if (twd > 0 && rate > 0) {
+        document.getElementById('ex-krw').value = Math.round(twd / rate);
+      } else {
+        document.getElementById('ex-krw').value = '';
+      }
+    }
+
+    function handleSaveExchange(e) {
+      e.preventDefault();
+      const twdOut = Number(document.getElementById('ex-twd').value);
+      const rate = Number(document.getElementById('ex-rate').value);
+      const krwIn = Number(document.getElementById('ex-krw').value);
+
+      if (twdOut <= 0 || rate <= 0 || krwIn <= 0) return;
+
+      // Sync latest BOT rate across the whole site
+      appState.botExchangeRate = rate;
+
+      appState.transactions.unshift({
+        id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: 'EXCHANGE',
+        twdOut,
+        krwIn,
+        rate,
+        createdAt: Date.now()
+      });
+
+      closeExchangeModal();
+      if (activeTab === 'wallet') {
+        renderMainContent();
+      }
+      if (cloudSyncUrl) {
+        showToast(`換匯完成！-${formatTWD(twdOut)} ➔ +${formatKRW(krwIn)}，正在同步...`, '⏳');
+        syncWalletChangeToCloud(true);
+      } else {
+        saveState();
+        showToast(`換匯完成！-${formatTWD(twdOut)} ➔ +${formatKRW(krwIn)}`, '💱');
+      }
+    }
+
+    function deleteTransaction(id) {
+      if (!Array.isArray(appState.deletedTxIds)) appState.deletedTxIds = [];
+      appState.deletedTxIds.push(id);
+      appState.transactions = appState.transactions.filter(t => t.id !== id);
+      renderMainContent();
+      if (cloudSyncUrl) {
+        showToast('已刪除紀錄，正在同步給所有旅伴...', '⏳');
+        syncWalletChangeToCloud(false);
+      } else {
+        saveState();
+        showToast('已刪除紀錄並回補餘額', '🗑️');
+      }
+    }
+
+    // ==========================================
+    // 11. PHOTO LIGHTBOX & ITINERARY EDITING
+    // ==========================================
+    function openPhotoModal(dayId, index) {
+      const item = appState.itinerary[dayId]?.items[index];
+      if (!item) return;
+
+      activePhotoTarget = { dayId, index };
+      const modal = document.getElementById('photo-modal');
+      const imgEl = document.getElementById('photo-modal-img');
+
+      document.getElementById('photo-modal-badge').textContent = `${dayId.replace('day', 'Day ')}・${item.category}`;
+      document.getElementById('photo-modal-title').textContent = item.title;
+
+      const fallbackSvg = getFallbackSvgByCategory(item.category);
+      imgEl.dataset.errStep = '0';
+      imgEl.dataset.fallbackThumb = item.fallbackThumbUrl || fallbackSvg;
+      imgEl.dataset.fallbackSvg = fallbackSvg;
+      imgEl.onerror = function() { handleCardImageError(this); };
+      imgEl.src = item.imageUrl || fallbackSvg;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      const modal = document.getElementById('photo-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function triggerQuickPhotoUpload() {
+      const input = document.getElementById('quick-photo-file-input');
+      input.value = '';
+      input.click();
+    }
+
+    async function handleQuickPhotoFileChange(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        showToast('正在處理並壓縮照片...', '⏳');
+        const compressedDataUrl = await compressImageFile(file, 480, 0.78);
+        const { dayId, index } = activePhotoTarget;
+        const targetItem = appState.itinerary[dayId]?.items[index];
+        if (!targetItem) return;
+
+        targetItem.imageUrl = compressedDataUrl;
+        saveState();
+
+        const imgEl = document.getElementById('photo-modal-img');
+        imgEl.dataset.errStep = '0';
+        imgEl.src = compressedDataUrl;
+
+        renderMainContent();
+        showToast(`已更換「${targetItem.title}」的代表照片！`, '📸');
+      } catch (err) {
+        showToast('照片讀取失敗，請換一張試試', '⚠️');
+      }
+    }
+
+    function openEditFromPhotoModal() {
+      const { dayId, index } = activePhotoTarget;
+      closePhotoModal();
+      openItemModal(dayId, index);
+    }
+
+    function moveItineraryItem(dayId, index, direction) {
+      const items = appState.itinerary[dayId].items;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= items.length) return;
+      const temp = items[index];
+      items[index] = items[targetIndex];
+      items[targetIndex] = temp;
+      saveState();
+      renderMainContent();
+      showToast('已調整行程順序', '↕️');
+    }
+
+    function deleteItineraryItem(dayId, index) {
+      const removed = appState.itinerary[dayId].items.splice(index, 1);
+      saveState();
+      renderMainContent();
+      if (removed.length > 0) {
+        showToast(`已刪除「${removed[0].title}」`, '🗑️');
+      }
+    }
+
+    function updateItemModalPreview(url, category = '景點') {
+      const previewImg = document.getElementById('item-img-preview');
+      const fallbackSvg = getFallbackSvgByCategory(category);
+      previewImg.dataset.errStep = '0';
+      previewImg.dataset.fallbackThumb = modalDraftFallbackUrl || fallbackSvg;
+      previewImg.dataset.fallbackSvg = fallbackSvg;
+      previewImg.onerror = function() { handleCardImageError(this); };
+      previewImg.src = (url && url.trim() !== '') ? url.trim() : fallbackSvg;
+    }
+
+    function openItemModal(dayId, index = -1) {
+      const modal = document.getElementById('item-modal');
+      document.getElementById('item-day-key').value = dayId;
+      document.getElementById('item-index').value = index;
+      document.getElementById('item-img-file').value = '';
+
+      if (index >= 0) {
+        const item = appState.itinerary[dayId].items[index];
+        document.getElementById('item-modal-title').textContent = '編輯行程與代表圖片';
+        document.getElementById('item-time').value = item.time || '';
+        document.getElementById('item-category').value = ['景點', '美食', '交通', '購物', '住宿'].includes(item.category) ? item.category : '景點';
+        document.getElementById('item-title').value = item.title || '';
+        document.getElementById('item-korean').value = item.korean || '';
+        document.getElementById('item-naver-url').value = item.naverUrl || '';
+        document.getElementById('item-notes').value = item.notes || '';
+
+        modalDraftImageUrl = item.imageUrl || getFallbackSvgByCategory(item.category);
+        modalDraftFallbackUrl = item.fallbackThumbUrl || getFallbackSvgByCategory(item.category);
+        document.getElementById('item-img-url').value = modalDraftImageUrl.startsWith('data:') ? '' : modalDraftImageUrl;
+        updateItemModalPreview(modalDraftImageUrl, item.category);
+      } else {
+        document.getElementById('item-modal-title').textContent = `新增行程到 ${dayId.replace('day', 'Day ')}`;
+        document.getElementById('item-time').value = '彈性時間';
+        document.getElementById('item-category').value = '景點';
+        document.getElementById('item-title').value = '';
+        document.getElementById('item-korean').value = '';
+        document.getElementById('item-naver-url').value = '';
+        document.getElementById('item-notes').value = '';
+        document.getElementById('item-img-url').value = '';
+
+        modalDraftImageUrl = SVG_PRESETS.spot;
+        modalDraftFallbackUrl = SVG_PRESETS.spot;
+        updateItemModalPreview(modalDraftImageUrl, '景點');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeItemModal() {
+      const modal = document.getElementById('item-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleItemModalFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        showToast('正在壓縮並載入照片...', '⏳');
+        const compressedDataUrl = await compressImageFile(file, 480, 0.78);
+        modalDraftImageUrl = compressedDataUrl;
+        document.getElementById('item-img-url').value = '';
+        const cat = document.getElementById('item-category').value;
+        updateItemModalPreview(modalDraftImageUrl, cat);
+        showToast('照片已載入預覽，按「儲存行程變更」即生效！', '📸');
+      } catch (err) {
+        showToast('照片讀取失敗，請改用其他照片', '⚠️');
+      }
+    }
+
+    function handleItemModalUrlInput(val) {
+      const trimmed = val.trim();
+      const cat = document.getElementById('item-category').value;
+      if (trimmed) {
+        modalDraftImageUrl = trimmed;
+        updateItemModalPreview(trimmed, cat);
+      } else {
+        modalDraftImageUrl = getFallbackSvgByCategory(cat);
+        updateItemModalPreview(modalDraftImageUrl, cat);
+      }
+    }
+
+    function resetItemModalImage() {
+      const dayId = document.getElementById('item-day-key').value;
+      const index = Number(document.getElementById('item-index').value);
+      const cat = document.getElementById('item-category').value;
+
+      let restoredUrl = getFallbackSvgByCategory(cat);
+      let restoredFallback = restoredUrl;
+
+      if (index >= 0 && appState.itinerary[dayId]?.items[index]) {
+        const currentItem = appState.itinerary[dayId].items[index];
+        const defaultItems = DEFAULT_ITINERARY[dayId]?.items || [];
+        const matchedDefault = defaultItems.find(d => d.id === currentItem.id) || defaultItems[index];
+        if (matchedDefault) {
+          restoredUrl = matchedDefault.imageUrl;
+          restoredFallback = matchedDefault.fallbackThumbUrl;
+        }
+      }
+
+      modalDraftImageUrl = restoredUrl;
+      modalDraftFallbackUrl = restoredFallback;
+      document.getElementById('item-img-url').value = restoredUrl.startsWith('data:') ? '' : restoredUrl;
+      updateItemModalPreview(restoredUrl, cat);
+      showToast('已恢復為預設代表圖片', '🔄');
+    }
+
+    function handleSaveItem(e) {
+      e.preventDefault();
+      const dayId = document.getElementById('item-day-key').value;
+      const index = Number(document.getElementById('item-index').value);
+      const category = document.getElementById('item-category').value;
+      const urlFieldVal = document.getElementById('item-img-url').value.trim();
+
+      let finalImageUrl = modalDraftImageUrl;
+      if (urlFieldVal) {
+        finalImageUrl = urlFieldVal;
+      } else if (!finalImageUrl) {
+        finalImageUrl = getFallbackSvgByCategory(category);
+      }
+
+      const existingItem = index >= 0 ? appState.itinerary[dayId].items[index] : null;
+      const newItem = {
+        id: existingItem?.id || ('custom_' + Date.now()),
+        time: document.getElementById('item-time').value.trim() || '彈性時間',
+        category,
+        title: document.getElementById('item-title').value.trim(),
+        korean: document.getElementById('item-korean').value.trim(),
+        naverUrl: document.getElementById('item-naver-url').value.trim(),
+        imageUrl: finalImageUrl,
+        fallbackThumbUrl: modalDraftFallbackUrl || getFallbackSvgByCategory(category),
+        notes: document.getElementById('item-notes').value.trim()
+      };
+
+      if (!newItem.title) return;
+
+      if (index >= 0) {
+        appState.itinerary[dayId].items[index] = newItem;
+        showToast(`已更新「${newItem.title}」`, '✅');
+      } else {
+        appState.itinerary[dayId].items.push(newItem);
+        showToast(`已新增「${newItem.title}」`, '➕');
+      }
+
+      saveState();
+      closeItemModal();
+      renderMainContent();
+    }
+
+    // ==========================================
+    // 12. SHARE & SYNC WITH FRIENDS
+    // ==========================================
+    function openShareModal() {
+      const modal = document.getElementById('share-modal');
+      document.getElementById('sync-code-input').value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('share-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyItineraryToClipboard() {
+      const lines = ['🍊【2027 濟州島 4人自由行最新行程】'];
+      ['day1', 'day2', 'day3', 'day4'].forEach(dayKey => {
+        const day = appState.itinerary[dayKey];
+        lines.push(`\n====================`);
+        lines.push(`📅 ${day.title}`);
+        lines.push(`====================`);
+        day.items.forEach((item, i) => {
+          const kr = item.korean ? ` (${item.korean})` : '';
+          lines.push(`${i + 1}. [${item.time}] ${item.title}${kr}`);
+          if (item.notes) {
+            lines.push(`   ↳ ${item.notes}`);
+          }
+        });
+      });
+      copyTextToClipboard(lines.join('\n'), '已複製最新 4 天行程文字，可直接貼到 LINE！');
+    }
+
+    function copySummaryToClipboard() {
+      const m = getWalletMetrics();
+      const lines = [
+        `🍊【2027 濟州島 4人公費帳本明細】`,
+        `💰 預收總額：4人 × NT$ ${appState.perPersonInitialTWD.toLocaleString()} = ${formatTWD(m.totalTwdPool)}`,
+        `💱 臺銀換匯匯率：${formatRate(appState.botExchangeRate)}`,
+        ``,
+        `🇹🇼 剩餘台幣公費：${formatTWD(m.twdRemaining)}`,
+        `🇰🇷 剩餘韓元現金：${formatKRW(m.krwRemaining)}（約 ${formatTWD(m.krwRemainingInTwd)}）`,
+        `🏁 回國結算總剩餘：${formatTWD(m.totalCombinedValueTwd)}（每人平均退回 ${formatTWD(m.perPersonRefundTwd)}）`,
+        `------------------------------`,
+        `【明細紀錄】`
+      ];
+
+      if (appState.transactions.length === 0) {
+        lines.push(`（尚無收支紀錄）`);
+      } else {
+        appState.transactions.forEach((t, i) => {
+          if (t.type === 'EXCHANGE') {
+            lines.push(`${i + 1}. [換匯] 臺銀換韓元：-${formatTWD(t.twdOut)} ➔ +${formatKRW(t.krwIn)} (匯率 ${formatRate(t.rate)})`);
+          } else if (t.currency === 'TWD') {
+            lines.push(`${i + 1}. [${t.day}] ${t.title}：-${formatTWD(t.amount)}`);
+          } else {
+            lines.push(`${i + 1}. [${t.day}] ${t.title}：-${formatKRW(t.amount)} (約 ${formatTWD(krwToTwd(t.amount))})`);
+          }
+        });
+      }
+
+      copyTextToClipboard(lines.join('\n'), '已複製公費明細，可直接貼到 LINE 群組！');
+    }
+
+    function encodeSyncPayload() {
+      const clone = JSON.parse(JSON.stringify(appState));
+      let strippedLocalPhotos = 0;
+
+      ['day1', 'day2', 'day3', 'day4'].forEach(dayKey => {
+        if (!clone.itinerary[dayKey]) return;
+        clone.itinerary[dayKey].items = clone.itinerary[dayKey].items.map((item, idx) => {
+          if (item.imageUrl && item.imageUrl.startsWith('data:image/jpeg')) {
+            strippedLocalPhotos++;
+            const defaultItems = DEFAULT_ITINERARY[dayKey]?.items || [];
+            const matchedDefault = defaultItems.find(d => d.id === item.id) || defaultItems[idx];
+            item.imageUrl = matchedDefault ? matchedDefault.imageUrl : getFallbackSvgByCategory(item.category);
+          }
+          return item;
+        });
+      });
+
+      const jsonStr = JSON.stringify(clone);
+      return {
+        code: btoa(unescape(encodeURIComponent(jsonStr))),
+        strippedLocalPhotos
+      };
+    }
+
+    function generateSyncCode() {
+      try {
+        const { code, strippedLocalPhotos } = encodeSyncPayload();
+        const msg = strippedLocalPhotos > 0
+          ? `已複製同步碼！（已自動略過 ${strippedLocalPhotos} 張相簿本地圖）`
+          : '已產生並複製同步代碼！快傳給旅伴貼上匯入吧';
+        copyTextToClipboard(code, msg);
+      } catch (e) {
+        showToast('產生同步碼失敗', '⚠️');
+      }
+    }
+
+    function copySyncUrl() {
+      try {
+        const { code, strippedLocalPhotos } = encodeSyncPayload();
+        const baseUrl = window.location.href.split('#')[0];
+        const fullUrl = `${baseUrl}#sync=${encodeURIComponent(code)}`;
+        const msg = strippedLocalPhotos > 0
+          ? `已複製分享網址！（已自動略過 ${strippedLocalPhotos} 張本地上傳照片）`
+          : '已複製含最新行程與公費帳本的分享網址！';
+        copyTextToClipboard(fullUrl, msg);
+      } catch (e) {
+        showToast('產生分享網址失敗', '⚠️');
+      }
+    }
+
+    function importSyncCode() {
+      const input = document.getElementById('sync-code-input');
+      let rawVal = input.value.trim();
+      if (!rawVal) {
+        showToast('請先貼上同步代碼', '💡');
+        return;
+      }
+      if (rawVal.includes('#sync=')) {
+        rawVal = decodeURIComponent(rawVal.split('#sync=')[1]);
+      }
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(rawVal)));
+        const parsed = JSON.parse(jsonStr);
+        appState = normalizeState(parsed);
+        saveState();
+        closeShareModal();
+        renderMainContent();
+        showToast('同步成功！已載入最新行程與公費帳本', '🎉');
+      } catch (err) {
+        showToast('同步代碼格式不正確，請重新複製貼上', '⚠️');
+      }
+    }
+
+    function confirmResetItinerary() {
+      appState.itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
+      saveState();
+      closeShareModal();
+      renderMainContent();
+      showToast('已恢復為最初試算表的 4 天行程與預設圖片', '↺');
+    }
+
+    // ==========================================
+    // 13. INITIALIZATION
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateMiniWalletBar();
+      updateCloudStatusUI();
+      renderNavTabs();
+      renderMainContent();
+      refreshIcons();
+
+      if (cloudSyncUrl) {
+        pullFromCloud(true);
+        startCloudAutoPolling();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && cloudSyncUrl) {
+        pullFromCloud(true);
+      }
+    });
+  </script>
+</body>
+</html>
