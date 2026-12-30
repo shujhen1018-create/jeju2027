@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2027 濟州島 4人自由行手冊｜互動攻略＆全同步公費</title>
+  <title>2027 濟州島海邊晒鱷魚自由行｜互動攻略＆全同步公費</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -76,17 +76,16 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-[15px] sm:text-lg font-black text-slate-900 tracking-tight truncate">
-              2027 濟州島 4人自由行手冊
+              2027 濟州島海邊晒鱷魚自由行
             </h1>
             <div class="flex items-center gap-1 text-[11px] font-bold text-slate-500 truncate">
-              <span class="truncate">Naver 地圖・可編輯縮圖・</span>
               <button
                 type="button"
                 onclick="openSyncModal()"
                 id="sync-status-badge"
                 class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-extrabold shrink-0"
               >
-                <span>🟢 4人即時公費</span>
+                <span>🟢 同步完成</span>
               </button>
             </div>
           </div>
@@ -1423,7 +1422,7 @@
         badge.innerHTML = `<span>🔴 ${escapeHtml(label || '離線暫存')}</span>`;
       } else {
         badge.className = 'inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-extrabold shrink-0';
-        badge.innerHTML = `<span>🟢 ${escapeHtml(label || '4人即時公費')}</span>`;
+        badge.innerHTML = `<span>🟢 ${escapeHtml(label || '同步完成')}</span>`;
       }
     }
 
@@ -1514,7 +1513,7 @@
 
       const timeoutId = setTimeout(() => {
         cleanup();
-        updateSyncBadge('connected', '4人即時公費');
+        updateSyncBadge('connected', '同步完成');
         if (manual) showToast('⚠️ 連線逾時，請稍後再試');
       }, 9000);
 
@@ -1522,7 +1521,7 @@
         clearTimeout(timeoutId);
         cleanup();
         const hasChanges = mergeRemoteState(data);
-        updateSyncBadge('connected', '4人即時公費');
+        updateSyncBadge('connected', '同步完成');
         const lastTimeEl = document.getElementById('sync-last-time');
         if (lastTimeEl) {
           lastTimeEl.textContent = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1566,7 +1565,7 @@
         body: payload
       })
         .then(() => {
-          updateSyncBadge('connected', '4人即時公費');
+          updateSyncBadge('connected', '同步完成');
           const lastTimeEl = document.getElementById('sync-last-time');
           if (lastTimeEl) {
             lastTimeEl.textContent = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1739,12 +1738,8 @@
       let editBannerHtml = '';
       if (isEditMode) {
         editBannerHtml = `
-          <div class="mb-3.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-amber-900">✏️ 編輯模式：可新增、修改、調整順序或套用最新 Excel 行程</span>
+          <div class="mb-3.5 flex flex-wrap items-center justify-end gap-2">
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="resetToExcelItinerary()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-xs">
-                🔄 套用 Excel 行程
-              </button>
               <button type="button" onclick="openItemModal(null, ${dayNum})" class="px-3 py-1.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white font-black text-xs shadow-2xs">
                 ＋ 新增 Day ${dayNum} 行程
               </button>
@@ -1865,7 +1860,7 @@
               </div>
 
               <!-- Top-Aligned Note Box with Natural Inline Guide Link -->
-              ${(noteText || guideInlineHtml) ? `<div class="mb-2.5 px-3 py-2 rounded-2xl bg-slate-50/95 border border-slate-200/75 text-xs text-slate-600 leading-relaxed flex items-start justify-start"><p class="m-0 text-left break-words">${noteText}${guideInlineHtml}</p></div>` : ''}
+              ${(noteText || guideInlineHtml) ? `<div class="mb-2.5 px-3 py-2 rounded-2xl bg-slate-50/95 border border-slate-200/75 text-xs text-slate-600 leading-relaxed flex items-start justify-start"><p class="m-0 text-left break-words whitespace-pre-line">${noteText}${guideInlineHtml}</p></div>` : ''}
 
               <!-- Bottom 2 Side-by-Side Action Buttons -->
               <div class="grid grid-cols-2 gap-2">
@@ -2391,14 +2386,6 @@
       list[currentIdx] = list[swapIdx];
       list[swapIdx] = temp;
       saveState(true);
-    }
-
-    function resetToExcelItinerary() {
-      appState.itineraryVersion = ITINERARY_VERSION;
-      appState.itinerary = JSON.parse(JSON.stringify(DEFAULT_ITINERARY));
-      appState.deletedItemIds = [];
-      saveState(true);
-      showToast('✅ 已套用最新 Excel 4天行程並同步給旅伴');
     }
 
     // Quick Guide Link Modal
